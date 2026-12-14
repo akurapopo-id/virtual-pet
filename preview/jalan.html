@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Perbaikan langkah kaki · Sebelum vs Sesudah</title>
+<style>
+  :root { --bg: #15171c; --card: #1f222a; --line: #343844; --text: #e9e6df; --dim: #9a9aa4; --bad: #ff7a6b; --good: #7ad98a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p.lead { color: var(--dim); margin: 0 0 18px; max-width: 760px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+  button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; font: inherit; cursor: pointer; }
+  button.on { background: #e9e6df; color: #15171c; border-color: #e9e6df; }
+  .sep { width: 1px; height: 24px; background: var(--line); margin: 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 8px; }
+  .lane { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .tag { width: 70px; font-size: 12px; font-weight: 600; }
+  .tag.bad { color: var(--bad); } .tag.good { color: var(--good); }
+  canvas { background: #262a33; border-radius: 8px; image-rendering: pixelated; flex: 1; min-width: 0; }
+  .note { color: var(--dim); font-size: 12px; margin-top: 14px; max-width: 760px; }
+</style>
+</head>
+<body>
+<h1>Perbaikan langkah kaki</h1>
+<p class="lead">Dulu kaki diangkat waktu bergerak ke belakang dan menapak waktu bergerak ke depan, jadi kelihatan seperti jalan mundur. Sekarang kaki diangkat waktu berayun ke depan dan menapak sambil mendorong ke belakang. Pet berjalan dengan kecepatan yang sama seperti di app (ukuran Large). Garis-garis di lantai membantu melihat apakah telapak kaki "meluncur".</p>
+
+<div class="bar" id="anims"></div>
+<div class="bar" id="speeds"></div>
+<div class="grid" id="grid"></div>
+<p class="note">Lari: kaki depan sekarang terangkat lebih tinggi saat berayun ke depan. Kaki belakang lari sudah benar dari awal. Manjat: sama seperti jalan, kaki diangkat saat berayun ke atas. Dino manjat pakai animasi cakar sendiri, jadi tidak berubah.</p>
+
+<script>
+const S = 3;                                  // skala layar (Large)
+const SPEED = { walk: 18, run: 95, climb: 30 };   // piksel sprite per detik, sama dengan app
+const LABEL = { walk: 'Jalan', run: 'Lari', climb: 'Manjat' };
+const NAMES = { corgi: 'Corgi', kucing: 'Kucing', capybara: 'Capybara', dino: 'Dino', panda: 'Panda' };
+let anim = 'walk', slow = 1;
+const lanes = [];
+
+function btn(parent, text, on, fn) {
+  const b = document.createElement('button');
+  b.textContent = text; if (on) b.classList.add('on');
+  b.onclick = () => { [...parent.children].forEach((c) => c.classList.remove('on')); b.classList.add('on'); fn(); };
+  parent.appendChild(b);
+}
+
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+
+async function build() {
+  const [before, after] = await Promise.all(['sebelum', 'sesudah'].map((d) => fetch(`jalan/${d}/meta.json`).then((r) => r.json())));
+  const grid = document.getElementById('grid');
+  for (const sp of Object.keys(after)) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h2>${NAMES[sp] || sp}</h2>`;
+    for (const [dir, meta, cls, tag] of [['sebelum', before, 'bad', 'Sebelum'], ['sesudah', after, 'good', 'Sesudah']]) {
+      const lane = document.createElement('div');
+      lane.className = 'lane';
+      lane.innerHTML = `<div class="tag ${cls}">${tag}</div>`;
+      const cv = document.createElement('canvas');
+      lane.appendChild(cv);
+      card.appendChild(lane);
+      const imgs = {};
+      for (const id of Object.keys(meta[sp].anims)) imgs[id] = await load(`jalan/${dir}/${sp}-${id}.png`);
+      lanes.push({ sp, cv, meta: meta[sp].anims, imgs, x: 0, d: 1, t: 0 });
+    }
+    grid.appendChild(card);
+  }
+  layout();
+  requestAnimationFrame(loop);
+}
+
+function layout() {
+  for (const L of lanes) {
+    const m = L.meta[anim];
+    const vertical = anim === 'climb';
+    L.cv.width = Math.round(L.cv.clientWidth || 360);
+    L.cv.height = vertical ? 260 : m.ground * S + 14;
+    L.x = vertical ? L.cv.height : 40; L.d = 1; L.t = 0;
+  }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000) * slow;
+  last = now;
+  for (const L of lanes) draw(L, dt);
+  requestAnimationFrame(loop);
+}
+
+function draw(L, dt) {
+  const m = L.meta[anim], img = L.imgs[anim];
+  const c = L.cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.clearRect(0, 0, L.cv.width, L.cv.height);
+  L.t += dt;
+  const f = Math.floor(L.t * m.fps) % m.frames;
+  const v = SPEED[anim] * S * dt;
+  c.fillStyle = '#4a5060';
+  if (anim === 'climb') {
+    // Dinding di kanan, pet naik; balik ke bawah setelah sampai atas.
+    const wall = L.cv.width / 2 + 60;
+    c.fillRect(wall, 0, 3, L.cv.height);
+    for (let y = (L.x % 24 + 24) % 24; y < L.cv.height; y += 24) c.fillRect(wall - 6, L.cv.height - y, 6, 2);
+    L.x -= v;
+    if (L.x < -m.h * S) L.x = L.cv.height + 20;
+    c.drawImage(img, f * m.w, 0, m.w, m.h, wall - m.w * S + 3 * S, L.x - m.ground * S, m.w * S, m.h * S);
+    return;
+  }
+  const floor = L.cv.height - 8;
+  c.fillRect(0, floor, L.cv.width, 2);
+  for (let x = 8; x < L.cv.width; x += 24) c.fillRect(x, floor + 2, 2, 5);
+  L.x += L.d * v;
+  const half = 32 * S;
+  if (L.x > L.cv.width - half + 20) { L.x = L.cv.width - half + 20; L.d = -1; }
+  if (L.x < half - 20) { L.x = half - 20; L.d = 1; }
+  c.save();
+  c.translate(Math.round(L.x), 0);
+  if (L.d < 0) c.scale(-1, 1);
+  // tengah kotak 64 piksel di x, garis tanah sprite tepat di lantai
+  c.drawImage(img, f * m.w, 0, m.w, m.h, -(m.ox + 32) * S, floor - m.ground * S, m.w * S, m.h * S);
+  c.restore();
+}
+
+const anims = document.getElementById('anims');
+for (const id of ['walk', 'run', 'climb']) btn(anims, LABEL[id], id === anim, () => { anim = id; layout(); });
+const speeds = document.getElementById('speeds');
+btn(speeds, 'Kecepatan normal', true, () => (slow = 1));
+btn(speeds, 'Slow motion ¼×', false, () => (slow = 0.25));
+window.addEventListener('resize', layout);
+build();
+</script>
+</body>
+</html>

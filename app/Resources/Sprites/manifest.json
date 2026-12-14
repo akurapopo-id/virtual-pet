@@ -1,0 +1,1464 @@
+{
+ "size": 64,
+ "ground": 60,
+ "species": [
+  {
+   "id": "corgi",
+   "name": "Corgi",
+   "food": "tulang",
+   "variants": [
+    {
+     "id": "merah",
+     "name": "Mochi"
+    }
+   ],
+   "basic": [
+    "idle",
+    "walk",
+    "run",
+    "sit",
+    "sleep",
+    "happy",
+    "eat",
+    "drag",
+    "fall",
+    "climb",
+    "hang",
+    "hangMove",
+    "jump",
+    "feast",
+    "play"
+   ],
+   "weird": [
+    "koran",
+    "backflip",
+    "kentut",
+    "gitar",
+    "selfie",
+    "joget"
+   ],
+   "anims": {
+    "idle": {
+     "frames": 16,
+     "fps": 6,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "idle",
+     "say": null
+    },
+    "walk": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "walk",
+     "say": null
+    },
+    "run": {
+     "frames": 6,
+     "fps": 14,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "run",
+     "say": null
+    },
+    "sit": {
+     "frames": 12,
+     "fps": 5,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "sit",
+     "say": null
+    },
+    "sleep": {
+     "frames": 12,
+     "fps": 3,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "sleep",
+     "say": null
+    },
+    "happy": {
+     "frames": 12,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "happy",
+     "say": null
+    },
+    "eat": {
+     "frames": 8,
+     "fps": 6,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "eat",
+     "say": null
+    },
+    "drag": {
+     "frames": 8,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 0,
+     "oy": 20,
+     "name": "drag",
+     "say": null
+    },
+    "fall": {
+     "frames": 4,
+     "fps": 10,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "fall",
+     "say": null
+    },
+    "climb": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "climb",
+     "say": null
+    },
+    "hang": {
+     "frames": 12,
+     "fps": 8,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hang",
+     "say": null
+    },
+    "hangMove": {
+     "frames": 8,
+     "fps": 6,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hangMove",
+     "say": null
+    },
+    "jump": {
+     "frames": 8,
+     "fps": 10,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 4,
+     "name": "jump",
+     "say": null
+    },
+    "feast": {
+     "frames": 24,
+     "fps": 6,
+     "w": 76,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "Eat favorite food",
+     "say": null
+    },
+    "play": {
+     "frames": 10,
+     "fps": 10,
+     "w": 72,
+     "h": 68,
+     "ox": 0,
+     "oy": 4,
+     "name": "Head the ball",
+     "say": null
+    },
+    "koran": {
+     "frames": 60,
+     "fps": 8,
+     "w": 84,
+     "h": 64,
+     "ox": 20,
+     "oy": 0,
+     "name": "Newspaper break",
+     "say": "Shh, reading the news"
+    },
+    "backflip": {
+     "frames": 24,
+     "fps": 14,
+     "w": 96,
+     "h": 100,
+     "ox": 16,
+     "oy": 36,
+     "name": "Backflip",
+     "say": "Watch this!"
+    },
+    "kentut": {
+     "frames": 32,
+     "fps": 10,
+     "w": 84,
+     "h": 72,
+     "ox": 20,
+     "oy": 8,
+     "name": "Toot & panic",
+     "say": "Wasn't me!"
+    },
+    "gitar": {
+     "frames": 24,
+     "fps": 8,
+     "w": 66,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "Play guitar",
+     "say": "Strum strum~"
+    },
+    "selfie": {
+     "frames": 26,
+     "fps": 8,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "Take a selfie",
+     "say": "Say cheese!"
+    },
+    "joget": {
+     "frames": 16,
+     "fps": 10,
+     "w": 64,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "Dance",
+     "say": "Let's dance!"
+    }
+   }
+  },
+  {
+   "id": "kucing",
+   "name": "Cat",
+   "food": "ikan",
+   "variants": [
+    {
+     "id": "oren",
+     "name": "Oyen"
+    }
+   ],
+   "basic": [
+    "idle",
+    "walk",
+    "run",
+    "sit",
+    "sleep",
+    "happy",
+    "eat",
+    "drag",
+    "fall",
+    "climb",
+    "hang",
+    "hangMove",
+    "jump",
+    "feast",
+    "play"
+   ],
+   "weird": [
+    "gelas",
+    "laser",
+    "kardus",
+    "roti",
+    "zoomies"
+   ],
+   "anims": {
+    "idle": {
+     "frames": 16,
+     "fps": 6,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "idle",
+     "say": null
+    },
+    "walk": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "walk",
+     "say": null
+    },
+    "run": {
+     "frames": 6,
+     "fps": 14,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "run",
+     "say": null
+    },
+    "sit": {
+     "frames": 12,
+     "fps": 5,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "sit",
+     "say": null
+    },
+    "sleep": {
+     "frames": 12,
+     "fps": 3,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "sleep",
+     "say": null
+    },
+    "happy": {
+     "frames": 12,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "happy",
+     "say": null
+    },
+    "eat": {
+     "frames": 8,
+     "fps": 6,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "eat",
+     "say": null
+    },
+    "drag": {
+     "frames": 8,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 0,
+     "oy": 20,
+     "name": "drag",
+     "say": null
+    },
+    "fall": {
+     "frames": 4,
+     "fps": 10,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "fall",
+     "say": null
+    },
+    "climb": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "climb",
+     "say": null
+    },
+    "hang": {
+     "frames": 12,
+     "fps": 8,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hang",
+     "say": null
+    },
+    "hangMove": {
+     "frames": 8,
+     "fps": 6,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hangMove",
+     "say": null
+    },
+    "jump": {
+     "frames": 8,
+     "fps": 10,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 4,
+     "name": "jump",
+     "say": null
+    },
+    "feast": {
+     "frames": 24,
+     "fps": 6,
+     "w": 76,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "Eat favorite food",
+     "say": null
+    },
+    "play": {
+     "frames": 10,
+     "fps": 10,
+     "w": 72,
+     "h": 68,
+     "ox": 0,
+     "oy": 4,
+     "name": "Head the ball",
+     "say": null
+    },
+    "gelas": {
+     "frames": 44,
+     "fps": 8,
+     "w": 104,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "Knock over a glass",
+     "say": "Oops. On purpose."
+    },
+    "laser": {
+     "frames": 52,
+     "fps": 10,
+     "w": 104,
+     "h": 80,
+     "ox": 8,
+     "oy": 16,
+     "name": "Chase the laser",
+     "say": "RED DOT!!"
+    },
+    "kardus": {
+     "frames": 48,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 4,
+     "oy": 20,
+     "name": "Get in the box",
+     "say": "If I fits, I sits"
+    },
+    "roti": {
+     "frames": 44,
+     "fps": 8,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "Become bread",
+     "say": "I am bread now"
+    },
+    "zoomies": {
+     "frames": 40,
+     "fps": 14,
+     "w": 128,
+     "h": 72,
+     "ox": 32,
+     "oy": 8,
+     "name": "3 AM zoomies",
+     "say": "NYOOOOOM"
+    }
+   }
+  },
+  {
+   "id": "capybara",
+   "name": "Capybara",
+   "food": "semangka",
+   "variants": [
+    {
+     "id": "coklat",
+     "name": "Kapi"
+    }
+   ],
+   "basic": [
+    "idle",
+    "walk",
+    "run",
+    "sit",
+    "sleep",
+    "happy",
+    "eat",
+    "drag",
+    "fall",
+    "climb",
+    "hang",
+    "hangMove",
+    "jump",
+    "feast",
+    "play"
+   ],
+   "weird": [
+    "onsen",
+    "burung",
+    "tumpuk",
+    "buaya"
+   ],
+   "anims": {
+    "idle": {
+     "frames": 16,
+     "fps": 6,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "idle",
+     "say": null
+    },
+    "walk": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "walk",
+     "say": null
+    },
+    "run": {
+     "frames": 6,
+     "fps": 14,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "run",
+     "say": null
+    },
+    "sit": {
+     "frames": 12,
+     "fps": 5,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "sit",
+     "say": null
+    },
+    "sleep": {
+     "frames": 12,
+     "fps": 3,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "sleep",
+     "say": null
+    },
+    "happy": {
+     "frames": 12,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "happy",
+     "say": null
+    },
+    "eat": {
+     "frames": 8,
+     "fps": 6,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "eat",
+     "say": null
+    },
+    "drag": {
+     "frames": 8,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 0,
+     "oy": 20,
+     "name": "drag",
+     "say": null
+    },
+    "fall": {
+     "frames": 4,
+     "fps": 10,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "fall",
+     "say": null
+    },
+    "climb": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "climb",
+     "say": null
+    },
+    "hang": {
+     "frames": 12,
+     "fps": 8,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hang",
+     "say": null
+    },
+    "hangMove": {
+     "frames": 8,
+     "fps": 6,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hangMove",
+     "say": null
+    },
+    "jump": {
+     "frames": 8,
+     "fps": 10,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 4,
+     "name": "jump",
+     "say": null
+    },
+    "feast": {
+     "frames": 24,
+     "fps": 6,
+     "w": 76,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "Eat favorite food",
+     "say": null
+    },
+    "play": {
+     "frames": 10,
+     "fps": 10,
+     "w": 72,
+     "h": 68,
+     "ox": 0,
+     "oy": 4,
+     "name": "Head the ball",
+     "say": null
+    },
+    "onsen": {
+     "frames": 48,
+     "fps": 6,
+     "w": 80,
+     "h": 64,
+     "ox": 8,
+     "oy": 0,
+     "name": "Soak in the onsen",
+     "say": "Ahhh... so nice"
+    },
+    "burung": {
+     "frames": 48,
+     "fps": 6,
+     "w": 96,
+     "h": 80,
+     "ox": 8,
+     "oy": 16,
+     "name": "Meditate with birds",
+     "say": "..."
+    },
+    "tumpuk": {
+     "frames": 50,
+     "fps": 7,
+     "w": 80,
+     "h": 112,
+     "ox": 8,
+     "oy": 48,
+     "name": "Orange stacking",
+     "say": "It's fine."
+    },
+    "buaya": {
+     "frames": 56,
+     "fps": 8,
+     "w": 144,
+     "h": 72,
+     "ox": 40,
+     "oy": 8,
+     "name": "Ride a crocodile",
+     "say": "This is my friend"
+    }
+   }
+  },
+  {
+   "id": "dino",
+   "name": "Dinosaur",
+   "food": "daging",
+   "variants": [
+    {
+     "id": "hijau",
+     "name": "Rexi"
+    }
+   ],
+   "basic": [
+    "idle",
+    "walk",
+    "run",
+    "sit",
+    "sleep",
+    "happy",
+    "eat",
+    "drag",
+    "fall",
+    "climb",
+    "hang",
+    "hangMove",
+    "jump",
+    "feast",
+    "play"
+   ],
+   "weird": [
+    "raung",
+    "tangan",
+    "api",
+    "meteor",
+    "telur"
+   ],
+   "anims": {
+    "idle": {
+     "frames": 16,
+     "fps": 6,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "idle",
+     "say": null
+    },
+    "walk": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "walk",
+     "say": null
+    },
+    "run": {
+     "frames": 6,
+     "fps": 14,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "run",
+     "say": null
+    },
+    "sit": {
+     "frames": 12,
+     "fps": 5,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "sit",
+     "say": null
+    },
+    "sleep": {
+     "frames": 12,
+     "fps": 3,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "sleep",
+     "say": null
+    },
+    "happy": {
+     "frames": 12,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "happy",
+     "say": null
+    },
+    "eat": {
+     "frames": 8,
+     "fps": 6,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "eat",
+     "say": null
+    },
+    "drag": {
+     "frames": 8,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 0,
+     "oy": 20,
+     "name": "drag",
+     "say": null
+    },
+    "fall": {
+     "frames": 4,
+     "fps": 10,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "fall",
+     "say": null
+    },
+    "climb": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "climb",
+     "say": null
+    },
+    "hang": {
+     "frames": 12,
+     "fps": 8,
+     "w": 64,
+     "h": 78,
+     "ox": 0,
+     "oy": 14,
+     "name": "hang",
+     "say": null
+    },
+    "hangMove": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 78,
+     "ox": 0,
+     "oy": 14,
+     "name": "hangMove",
+     "say": null
+    },
+    "jump": {
+     "frames": 8,
+     "fps": 10,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 4,
+     "name": "jump",
+     "say": null
+    },
+    "feast": {
+     "frames": 24,
+     "fps": 6,
+     "w": 76,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "Eat favorite food",
+     "say": null
+    },
+    "play": {
+     "frames": 10,
+     "fps": 10,
+     "w": 72,
+     "h": 68,
+     "ox": 0,
+     "oy": 4,
+     "name": "Head the ball",
+     "say": null
+    },
+    "raung": {
+     "frames": 40,
+     "fps": 8,
+     "w": 96,
+     "h": 72,
+     "ox": 8,
+     "oy": 8,
+     "name": "Mighty roar",
+     "say": "RAAAWR!"
+    },
+    "tangan": {
+     "frames": 48,
+     "fps": 8,
+     "w": 80,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "Tiny arms",
+     "say": "Almost..."
+    },
+    "api": {
+     "frames": 48,
+     "fps": 8,
+     "w": 96,
+     "h": 80,
+     "ox": 8,
+     "oy": 16,
+     "name": "Breathe fire",
+     "say": "*cough cough*"
+    },
+    "meteor": {
+     "frames": 56,
+     "fps": 10,
+     "w": 144,
+     "h": 112,
+     "ox": 48,
+     "oy": 48,
+     "name": "Run from a meteor",
+     "say": "AAAAA!!"
+    },
+    "telur": {
+     "frames": 56,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 4,
+     "oy": 20,
+     "name": "Back into the egg",
+     "say": "Feeling nostalgic"
+    }
+   }
+  },
+  {
+   "id": "panda",
+   "name": "Panda",
+   "food": "apel",
+   "variants": [
+    {
+     "id": "hitam",
+     "name": "Bambu"
+    }
+   ],
+   "basic": [
+    "idle",
+    "walk",
+    "run",
+    "sit",
+    "sleep",
+    "happy",
+    "eat",
+    "drag",
+    "fall",
+    "climb",
+    "hang",
+    "hangMove",
+    "jump",
+    "feast",
+    "play"
+   ],
+   "weird": [
+    "bambu",
+    "guling",
+    "bersin"
+   ],
+   "anims": {
+    "idle": {
+     "frames": 16,
+     "fps": 6,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "idle",
+     "say": null
+    },
+    "walk": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "walk",
+     "say": null
+    },
+    "run": {
+     "frames": 6,
+     "fps": 14,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "run",
+     "say": null
+    },
+    "sit": {
+     "frames": 12,
+     "fps": 5,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "sit",
+     "say": null
+    },
+    "sleep": {
+     "frames": 12,
+     "fps": 3,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "sleep",
+     "say": null
+    },
+    "happy": {
+     "frames": 12,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "happy",
+     "say": null
+    },
+    "eat": {
+     "frames": 8,
+     "fps": 6,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "eat",
+     "say": null
+    },
+    "drag": {
+     "frames": 8,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 0,
+     "oy": 20,
+     "name": "drag",
+     "say": null
+    },
+    "fall": {
+     "frames": 4,
+     "fps": 10,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "fall",
+     "say": null
+    },
+    "climb": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "climb",
+     "say": null
+    },
+    "hang": {
+     "frames": 12,
+     "fps": 8,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hang",
+     "say": null
+    },
+    "hangMove": {
+     "frames": 8,
+     "fps": 6,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hangMove",
+     "say": null
+    },
+    "jump": {
+     "frames": 8,
+     "fps": 10,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 4,
+     "name": "jump",
+     "say": null
+    },
+    "feast": {
+     "frames": 24,
+     "fps": 6,
+     "w": 76,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "Eat favorite food",
+     "say": null
+    },
+    "play": {
+     "frames": 10,
+     "fps": 10,
+     "w": 72,
+     "h": 68,
+     "ox": 0,
+     "oy": 4,
+     "name": "Head the ball",
+     "say": null
+    },
+    "bambu": {
+     "frames": 40,
+     "fps": 6,
+     "w": 72,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "Munch bamboo",
+     "say": "Nom nom bamboo"
+    },
+    "guling": {
+     "frames": 30,
+     "fps": 12,
+     "w": 112,
+     "h": 80,
+     "ox": 8,
+     "oy": 16,
+     "name": "Roly-poly",
+     "say": "Wheee~"
+    },
+    "bersin": {
+     "frames": 32,
+     "fps": 10,
+     "w": 96,
+     "h": 72,
+     "ox": 8,
+     "oy": 8,
+     "name": "Big sneeze",
+     "say": "HACHOO!"
+    }
+   }
+  },
+  {
+   "id": "rakun",
+   "name": "Raccoon",
+   "food": "anggur",
+   "variants": [
+    {
+     "id": "abu",
+     "name": "Bandit"
+    }
+   ],
+   "basic": [
+    "idle",
+    "walk",
+    "run",
+    "sit",
+    "sleep",
+    "happy",
+    "eat",
+    "drag",
+    "fall",
+    "climb",
+    "hang",
+    "hangMove",
+    "jump",
+    "feast",
+    "play"
+   ],
+   "weird": [
+    "sampah",
+    "cuci",
+    "ngendap"
+   ],
+   "anims": {
+    "idle": {
+     "frames": 16,
+     "fps": 6,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "idle",
+     "say": null
+    },
+    "walk": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "walk",
+     "say": null
+    },
+    "run": {
+     "frames": 6,
+     "fps": 14,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "run",
+     "say": null
+    },
+    "sit": {
+     "frames": 12,
+     "fps": 5,
+     "w": 64,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "sit",
+     "say": null
+    },
+    "sleep": {
+     "frames": 12,
+     "fps": 3,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 8,
+     "name": "sleep",
+     "say": null
+    },
+    "happy": {
+     "frames": 12,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "happy",
+     "say": null
+    },
+    "eat": {
+     "frames": 8,
+     "fps": 6,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "eat",
+     "say": null
+    },
+    "drag": {
+     "frames": 8,
+     "fps": 8,
+     "w": 72,
+     "h": 84,
+     "ox": 0,
+     "oy": 20,
+     "name": "drag",
+     "say": null
+    },
+    "fall": {
+     "frames": 4,
+     "fps": 10,
+     "w": 68,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "fall",
+     "say": null
+    },
+    "climb": {
+     "frames": 8,
+     "fps": 10,
+     "w": 64,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "climb",
+     "say": null
+    },
+    "hang": {
+     "frames": 12,
+     "fps": 8,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hang",
+     "say": null
+    },
+    "hangMove": {
+     "frames": 8,
+     "fps": 6,
+     "w": 64,
+     "h": 70,
+     "ox": 0,
+     "oy": 6,
+     "name": "hangMove",
+     "say": null
+    },
+    "jump": {
+     "frames": 8,
+     "fps": 10,
+     "w": 72,
+     "h": 72,
+     "ox": 0,
+     "oy": 4,
+     "name": "jump",
+     "say": null
+    },
+    "feast": {
+     "frames": 24,
+     "fps": 6,
+     "w": 76,
+     "h": 76,
+     "ox": 0,
+     "oy": 12,
+     "name": "Eat favorite food",
+     "say": null
+    },
+    "play": {
+     "frames": 10,
+     "fps": 10,
+     "w": 72,
+     "h": 68,
+     "ox": 0,
+     "oy": 4,
+     "name": "Head the ball",
+     "say": null
+    },
+    "sampah": {
+     "frames": 48,
+     "fps": 8,
+     "w": 120,
+     "h": 88,
+     "ox": 0,
+     "oy": 24,
+     "name": "Dig through the trash",
+     "say": "Treasure!"
+    },
+    "cuci": {
+     "frames": 44,
+     "fps": 8,
+     "w": 88,
+     "h": 64,
+     "ox": 0,
+     "oy": 0,
+     "name": "Wash cotton candy",
+     "say": "...where did it go?"
+    },
+    "ngendap": {
+     "frames": 40,
+     "fps": 8,
+     "w": 112,
+     "h": 72,
+     "ox": 8,
+     "oy": 8,
+     "name": "Sneak a cookie",
+     "say": "You saw nothing."
+    }
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "tulang",
+   "name": "Bone biscuit",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "tulang-sisa",
+   "name": "tulang-sisa",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "ikan",
+   "name": "Fish",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "ikan-sisa",
+   "name": "ikan-sisa",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "semangka",
+   "name": "Watermelon",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "semangka-sisa",
+   "name": "semangka-sisa",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "daging",
+   "name": "Drumstick",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "daging-sisa",
+   "name": "daging-sisa",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "apel",
+   "name": "Apple",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "apel-sisa",
+   "name": "apel-sisa",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "anggur",
+   "name": "Grapes",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "anggur-sisa",
+   "name": "anggur-sisa",
+   "w": 24,
+   "h": 16
+  },
+  {
+   "id": "bola",
+   "name": "Ball",
+   "w": 24,
+   "h": 16
+  }
+ ]
+}

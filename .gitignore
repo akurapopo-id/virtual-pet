@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Swift Package Manager
+app/.build/
+.swiftpm/
+
+# Built app bundle (run tools/build-app.sh to recreate)
+build/
+
+# Local-only files
+.claude/
+SPEC.md
+art/referensi/

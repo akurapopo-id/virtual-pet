@@ -1,0 +1,147 @@
+{
+ "corgi": {
+  "variant": "merah",
+  "anims": {
+   "walk": {
+    "w": 64,
+    "h": 64,
+    "frames": 8,
+    "fps": 10,
+    "ground": 60,
+    "ox": 0
+   },
+   "run": {
+    "w": 64,
+    "h": 64,
+    "frames": 6,
+    "fps": 14,
+    "ground": 60,
+    "ox": 0
+   },
+   "climb": {
+    "w": 64,
+    "h": 72,
+    "frames": 8,
+    "fps": 10,
+    "ground": 68,
+    "ox": 0
+   }
+  }
+ },
+ "kucing": {
+  "variant": "oren",
+  "anims": {
+   "walk": {
+    "w": 64,
+    "h": 64,
+    "frames": 8,
+    "fps": 10,
+    "ground": 60,
+    "ox": 0
+   },
+   "run": {
+    "w": 64,
+    "h": 64,
+    "frames": 6,
+    "fps": 14,
+    "ground": 60,
+    "ox": 0
+   },
+   "climb": {
+    "w": 64,
+    "h": 72,
+    "frames": 8,
+    "fps": 10,
+    "ground": 68,
+    "ox": 0
+   }
+  }
+ },
+ "capybara": {
+  "variant": "coklat",
+  "anims": {
+   "walk": {
+    "w": 64,
+    "h": 64,
+    "frames": 8,
+    "fps": 10,
+    "ground": 60,
+    "ox": 0
+   },
+   "run": {
+    "w": 64,
+    "h": 64,
+    "frames": 6,
+    "fps": 14,
+    "ground": 60,
+    "ox": 0
+   },
+   "climb": {
+    "w": 64,
+    "h": 72,
+    "frames": 8,
+    "fps": 10,
+    "ground": 68,
+    "ox": 0
+   }
+  }
+ },
+ "dino": {
+  "variant": "hijau",
+  "anims": {
+   "walk": {
+    "w": 64,
+    "h": 64,
+    "frames": 8,
+    "fps": 10,
+    "ground": 60,
+    "ox": 0
+   },
+   "run": {
+    "w": 64,
+    "h": 64,
+    "frames": 6,
+    "fps": 14,
+    "ground": 60,
+    "ox": 0
+   },
+   "climb": {
+    "w": 64,
+    "h": 72,
+    "frames": 8,
+    "fps": 10,
+    "ground": 68,
+    "ox": 0
+   }
+  }
+ },
+ "panda": {
+  "variant": "hitam",
+  "anims": {
+   "walk": {
+    "w": 64,
+    "h": 64,
+    "frames": 8,
+    "fps": 10,
+    "ground": 60,
+    "ox": 0
+   },
+   "run": {
+    "w": 64,
+    "h": 64,
+    "frames": 6,
+    "fps": 14,
+    "ground": 60,
+    "ox": 0
+   },
+   "climb": {
+    "w": 64,
+    "h": 72,
+    "frames": 8,
+    "fps": 10,
+    "ground": 68,
+    "ox": 0
+   }
+  }
+ }
+}

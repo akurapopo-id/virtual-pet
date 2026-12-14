@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Pet — Preview Gaya Gambar</title>
+<style>
+  :root {
+    --bg: #F5F2EC;
+    --card: #FFFFFF;
+    --ink: #2B2522;
+    --muted: #7A706A;
+    --line: #E7E1D8;
+    --accent: #F08A3C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  header h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 680px; }
+  section { margin-top: 44px; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+
+  .lineup { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .pet-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 14px 16px; text-align: center; cursor: pointer;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .pet-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(60, 40, 20, .08); }
+  .pet-card.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(240, 138, 60, .18); }
+  .pet-card canvas { width: 160px; height: 160px; image-rendering: pixelated; }
+  .pet-card .name { font-weight: 650; font-size: 16px; }
+  .pet-card .desc { font-size: 13px; color: var(--muted); }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .anim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
+  .anim-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px; text-align: center; }
+  .anim-card canvas {
+    width: 128px; height: 128px; image-rendering: pixelated; border-radius: 10px;
+    background: repeating-conic-gradient(#F2EEE7 0 25%, #FBFAF7 0 50%) 0 0 / 16px 16px;
+  }
+  .anim-card .label { font-weight: 650; font-size: 14px; margin-top: 6px; }
+  .anim-card .note { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 12px; }
+  .toolbar .group { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .btn:hover { border-color: #CFC6BA; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; background: transparent; color: var(--ink); padding: 7px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button.active { background: var(--ink); color: #fff; }
+  .checks label { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); cursor: pointer; }
+
+  .playground {
+    position: relative; height: 500px; border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--line); user-select: none; -webkit-user-select: none;
+  }
+  .playground.light { background: linear-gradient(160deg, #CFE3F7 0%, #E6DDF4 55%, #F8E1D3 100%); }
+  .playground.dark { background: linear-gradient(160deg, #161C30 0%, #262041 55%, #3A2838 100%); }
+
+  .menubar {
+    position: absolute; top: 0; left: 0; right: 0; height: 24px; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 12px; font-size: 12.5px;
+    background: rgba(255, 255, 255, .45); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .dark .menubar { background: rgba(20, 20, 30, .45); color: #EEE; }
+  .menubar .left span { margin-right: 14px; }
+  .menubar .left b { margin-right: 16px; }
+
+  .mockwin {
+    position: absolute; left: 7%; top: 120px; width: 44%; height: 230px;
+    background: rgba(255, 255, 255, .94); border-radius: 12px;
+    box-shadow: 0 22px 44px rgba(20, 20, 40, .18), 0 0 0 1px rgba(0, 0, 0, .05); overflow: hidden;
+  }
+  .dark .mockwin { background: rgba(38, 38, 48, .95); box-shadow: 0 22px 44px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 255, 255, .06); }
+  .mockwin .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; border-bottom: 1px solid rgba(0, 0, 0, .06); }
+  .dark .mockwin .bar { border-color: rgba(255, 255, 255, .06); }
+  .mockwin .bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  .mockwin .bar .t { margin-left: 10px; font-size: 12px; color: #8a8580; }
+  .mockwin .lines { padding: 14px 16px; display: grid; gap: 9px; }
+  .mockwin .lines div { height: 9px; border-radius: 5px; background: #ECE8E2; }
+  .dark .mockwin .lines div { background: #3A3A48; }
+
+  .dock {
+    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+    height: 58px; padding: 8px 10px; display: flex; gap: 9px;
+    background: rgba(255, 255, 255, .38); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 18px; border: 1px solid rgba(255, 255, 255, .45);
+  }
+  .dark .dock { background: rgba(40, 40, 56, .45); border-color: rgba(255, 255, 255, .1); }
+  .dock i { width: 42px; height: 42px; border-radius: 11px; display: block; }
+
+  #play { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  .stylebar {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 18px -24px 0; padding: 12px 24px; background: rgba(245, 242, 236, .92);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+    font-size: 14px; font-weight: 600;
+  }
+  .stylebar .seg button { font-size: 14px; padding: 8px 14px; }
+  .stylebar .stylenote { font-weight: 400; color: var(--muted); font-size: 13px; }
+
+  .next {
+    margin-top: 44px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+  }
+  .next h2 { margin-bottom: 8px; }
+  .next ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .next li { margin: 3px 0; }
+
+  @media (max-width: 760px) {
+    .lineup { grid-template-columns: repeat(2, 1fr); }
+    .mockwin { width: 70%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Virtual Pet — Preview Gaya Gambar</h1>
+    <p id="intro"></p>
+    <p style="margin-top:8px"><a href="hewan.html" style="color:var(--accent);font-weight:700">Lihat semua hewan baru: corgi, kucing, capybara, dino (10 Des) →</a> · <a href="corgi.html" style="color:var(--accent);font-weight:600">Corgi saja →</a></p>
+  </header>
+
+  <div class="stylebar">
+    <span>Gaya gambar</span>
+    <div class="seg" id="seg-style">
+      <button data-v="pixel">Pixel art</button>
+      <button data-v="vector" class="active">Kartun halus</button>
+    </div>
+    <span class="stylenote" id="style-note"></span>
+  </div>
+
+  <section>
+    <h2>Kenalan dulu</h2>
+    <p class="sub">Arahkan kursor ke kartu untuk lihat mereka jalan. Klik kartu untuk lihat semua gerakannya.</p>
+    <div class="lineup" id="lineup"></div>
+  </section>
+
+  <section>
+    <h2 id="gallery-title">Semua gerakan</h2>
+    <p class="sub">Tiap kotak memutar satu animasi. Gerakan yang menghadap kiri cukup dicerminkan.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="anim-grid" id="anim-grid"></div>
+  </section>
+
+  <section>
+    <h2>Coba langsung</h2>
+    <p class="sub">Desktop mini. Ukuran "Sedang" kurang lebih sama dengan ukuran asli di layar laptopmu nanti.</p>
+    <div class="toolbar">
+      <button class="btn" id="btn-feed">Kasih makan</button>
+      <button class="btn" id="btn-ball">Lempar bola</button>
+      <div class="group">Ukuran
+        <div class="seg" id="seg-size">
+          <button data-v="2">Kecil</button>
+          <button data-v="3" class="active">Sedang</button>
+          <button data-v="4">Besar</button>
+        </div>
+      </div>
+      <div class="group">Wallpaper
+        <div class="seg" id="seg-wall">
+          <button data-v="light" class="active">Terang</button>
+          <button data-v="dark">Gelap</button>
+        </div>
+      </div>
+      <div class="group checks" id="pet-checks"></div>
+    </div>
+    <div class="playground light" id="playground">
+      <div class="menubar">
+        <div class="left"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+        <div class="right" id="clock"></div>
+      </div>
+      <div class="mockwin" id="mockwin">
+        <div class="bar">
+          <i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i>
+          <span class="t">laporan-mingguan.xlsx</span>
+        </div>
+        <div class="lines">
+          <div style="width:92%"></div><div style="width:76%"></div><div style="width:84%"></div>
+          <div style="width:60%"></div><div style="width:88%"></div><div style="width:70%"></div>
+          <div style="width:80%"></div><div style="width:52%"></div>
+        </div>
+      </div>
+      <div class="dock" id="dock">
+        <i style="background:linear-gradient(#6EC1FF,#2E7CF6)"></i>
+        <i style="background:linear-gradient(#FFD36E,#F59E0B)"></i>
+        <i style="background:linear-gradient(#7BE495,#22A55A)"></i>
+        <i style="background:linear-gradient(#FF9A9A,#E5484D)"></i>
+        <i style="background:linear-gradient(#C9A7FF,#7C4DFF)"></i>
+        <i style="background:linear-gradient(#F0F0F0,#B8B8B8)"></i>
+      </div>
+      <canvas id="play"></canvas>
+    </div>
+    <p class="hint">Coba: drag hewannya lalu lepas sambil digerakkan supaya terlempar. Klik sekali untuk menyapa. Gerak-gerakkan kursor di atasnya untuk mengelus. Lempar ke atas jendela supaya mereka nangkring di sana.</p>
+  </section>
+
+  <section class="next">
+    <h2>Yang perlu kamu cek</h2>
+    <ul>
+      <li>Gaya gambar: Pixel art atau Kartun halus?</li>
+      <li>Tampang tiap hewan: warna, bentuk, ekspresi. Ada yang mau diganti?</li>
+      <li>Ukuran di layar: Kecil, Sedang, atau Besar?</li>
+      <li>Mau tambah hewan lain? Misalnya panda merah, penguin, hamster, atau bebek.</li>
+    </ul>
+  </section>
+</main>
+
+<script data-src="../art/pets.js">
+/*
+ * Virtual Pet — pixel art & penyusun frame.
+ *
+ * Satu sumber untuk semua sprite: dipakai halaman preview (browser) dan nanti
+ * oleh script ekspor sprite sheet untuk aplikasi Mac (Node).
+ *
+ * Cara kerja: tiap hewan digambar sebagai potongan (kepala, badan, kaki, ekor)
+ * dalam peta karakter berisi warna isi saja. Garis tepi (outline) dibuat
+ * otomatis di sekeliling tiap lapisan, jadi potongan yang digabung tetap rapi.
+ * Animasi = posisi potongan yang digeser per frame.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PetArt = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const W = 32;
+  const H = 32;
+  const GROUND = 30; // baris isi paling bawah; baris 31 = outline telapak kaki
+
+  const SHARED = {
+    eyeHighlight: '#FFFFFF',
+    mouth: '#7A2E3A',
+    tongue: '#F47C93',
+    blush: '#FF93AE',
+  };
+
+  // ---------------------------------------------------------------------------
+  // Hewan
+  // ---------------------------------------------------------------------------
+
+  const SPECIES = {
+    cat: {
+      name: 'Kucing',
+      palette: { b: '#F4A748', s: '#D9812C', w: '#FFF3E2', p: '#F7A1B5', n: '#E46F8C' },
+      outline: '#4A2A1C',
+      eye: '#2A1912',
+      eyeStyle: 'big',
+      gait: 'walk',
+      sitMode: 'sit',
+      head: [
+        'b........b',
+        'bb......bb',
+        'bpb....bpb',
+        'bbbbbbbbbb',
+        'bbbsbbsbbb',
+        'bbbbbbbbbb',
+        'bbbbbbbbbb',
+        'bbbwnnwbbb',
+        'bbwwwwwwbb',
+        '.bbwwwwbb.',
+      ],
+      eyes: [[1, 5], [7, 5]],
+      blush: [[1, 7], [8, 7]],
+      mouth: [4, 8],
+      body: [
+        '.bbsbbsbbbb.',
+        'bbbsbbsbbbbb',
+        'bbbbbbbbbbbb',
+        'bbbbbbbbbbbb',
+        '.wwwwwwwwww.',
+      ],
+      leg: ['bb', 'bb', 'ww'],
+      tails: {
+        up1: { at: [-2, -5], map: ['sb..', 'bb..', '.bb.', '.bb.', '..bb', '..bb'] },
+        up2: { at: [-2, -5], map: ['..bs', '..bb', '.bb.', '.bb.', '..bb', '..bb'] },
+        rest1: { at: [-5, 3], map: ['s....', '.bbbb'] },
+        rest2: { at: [-5, 3], map: ['.....', 'sbbbb'] },
+        hang: { at: [-1, 3], map: ['bb', 'bb', 'bb', 'ss'] },
+      },
+      stand: { pos: [9, 23], head: [6, -7], legs: { bn: 1, bf: 3, fn: 8, ff: 10 } },
+      sit: {
+        pos: [10, 24],
+        head: [2, -8],
+        tail: [-4, 5],
+        map: [
+          '..bbbbbbb.',
+          '.bbbbbbbbb',
+          'bbbbsbbwwb',
+          'bbbsbbbwwb',
+          'bbsbbbbwwb',
+          'bbsbbbb.bb',
+          'bwwwbbb.ww',
+        ],
+      },
+      lie: { pos: [9, 26], head: [6, -5], loafHead: [6, -7] },
+    },
+
+    dog: {
+      name: 'Anjing',
+      palette: {
+        b: '#FBF2E4', s: '#E3CFB4', w: '#FFFFFF', e: '#9A5C33', f: '#C98A55',
+        p: '#F59AAE', n: '#3A2620',
+      },
+      outline: '#3E2A20',
+      eye: '#2A1C15',
+      eyeStyle: 'big',
+      gait: 'walk',
+      sitMode: 'sit',
+      happyMouth: 'tongue',
+      head: [
+        '..bbbbbbbb..',
+        '.bbbbbbbbbb.',
+        'eebbbbbbfbee',
+        'eebbbbbfffee',
+        'eebbbbbfffee',
+        'eebbbbbfffee',
+        'eebbwwwwbbee',
+        'e.bwwnnwwb.e',
+        '..bwwwwwwb..',
+        '...bwwwwb...',
+      ],
+      eyes: [[3, 4], [7, 4]],
+      blush: [[2, 6], [9, 6]],
+      mouth: [5, 8],
+      body: [
+        '.bbbbffbbbb.',
+        'bbbbfffbbbbb',
+        'bbbbbfbbbbbb',
+        'bbbbbbbbbbbb',
+        '.ssssssssss.',
+      ],
+      leg: ['bb', 'bb', 'bb'],
+      tails: {
+        up1: { at: [-2, -4], map: ['bb..', '.bb.', '..bb', '..bb'] },
+        up2: { at: [-2, -4], map: ['.bb.', '.bb.', '..bb', '..bb'] },
+        rest1: { at: [-4, 3], map: ['b...', '.bbb'] },
+        rest2: { at: [-4, 3], map: ['....', 'bbbb'] },
+        hang: { at: [-1, 3], map: ['bb', 'bb', '.b'] },
+      },
+      stand: { pos: [9, 23], head: [5, -7], legs: { bn: 1, bf: 3, fn: 8, ff: 10 } },
+      sit: {
+        pos: [10, 24],
+        head: [1, -8],
+        tail: [-4, 5],
+        map: [
+          '..bbbbbbb.',
+          '.bbbffbbbb',
+          'bbbbfbbwwb',
+          'bbbsbbbwwb',
+          'bbsbbbbwwb',
+          'bbsbbbb.bb',
+          'bssbbbb.bb',
+        ],
+      },
+      lie: { pos: [9, 26], head: [5, -5], loafHead: [5, -7] },
+    },
+
+    capybara: {
+      name: 'Capybara',
+      palette: {
+        b: '#B98250', s: '#94603A', h: '#D3A06D', m: '#A06C44', d: '#4A2E1C',
+        y: '#FFB833', l: '#FFE08A', g: '#5DB64A',
+      },
+      outline: '#3A2416',
+      eye: '#24160E',
+      eyeStyle: 'calm',
+      gait: 'walk',
+      sitMode: 'loaf',
+      // Kepala capybara dilihat dari samping (moncong kotak khas capybara).
+      head: [
+        '.ss.........',
+        'sbbbbbbbb...',
+        'bbbbbbbbbbb.',
+        'bbbbbbbbbbbb',
+        'bbbbbbbbbbbb',
+        'bbbbbbbbbmmm',
+        'bbbbbbbbmmdm',
+        'bbbbbbbbmmmm',
+        '.bbbbbbbbmm.',
+      ],
+      eyes: [[6, 2]],
+      blush: [[7, 5]],
+      mouth: [9, 8],
+      hat: { at: [3, -4], map: ['..g..', '.yly.', 'yyyyy', '.yyy.'] },
+      body: [
+        '..bbbbbbbbbb..',
+        '.bbhbbbbbhbbbb',
+        'bbbbbbbbbbbbbb',
+        'bbbbbbbbbbbbbb',
+        'bbbbbbbbbbbbbb',
+        '.ssssssssssss.',
+      ],
+      leg: ['bb', 'ss'],
+      tails: null,
+      stand: { pos: [7, 23], head: [6, -6], legs: { bn: 1, bf: 3, fn: 10, ff: 12 } },
+      sit: null,
+      lie: { pos: [7, 25], head: [6, -4], loafHead: [6, -6] },
+    },
+
+    rabbit: {
+      name: 'Kelinci',
+      palette: { b: '#CFC8DD', s: '#ADA4C2', w: '#FBF9FF', p: '#F7AFC2', n: '#E87C95' },
+      outline: '#3B3449',
+      eye: '#2B2536',
+      eyeStyle: 'big',
+      gait: 'hop',
+      sitMode: 'loaf',
+      head: [
+        'bb......bb',
+        'bpb....bpb',
+        'bpb....bpb',
+        'bpb....bpb',
+        '.bb....bb.',
+        '.bbbbbbbb.',
+        'bbbbbbbbbb',
+        'bbbbbbbbbb',
+        'bbbbbbbbbb',
+        'bbbwnnwbbb',
+        '.bwwwwwwb.',
+        '..bbbbbb..',
+      ],
+      eyes: [[1, 7], [7, 7]],
+      blush: [[1, 9], [8, 9]],
+      mouth: [4, 10],
+      body: [
+        '..bbbbbbb..',
+        '.bbbbbbbbbb',
+        'bbbbbbbbbbb',
+        'bbbbbbbbbbb',
+        '.wwwwwwwww.',
+      ],
+      leg: ['bb', 'ww'],
+      tails: {
+        puff: { at: [-1, 1], map: ['ww', 'ww'] },
+      },
+      defaultTail: 'puff',
+      stand: { pos: [10, 24], head: [5, -9], legs: { bn: 1, bf: 3, fn: 7, ff: 9 } },
+      sit: null,
+      lie: { pos: [10, 26], head: [5, -7], loafHead: [5, -9] },
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Efek & properti (hati, zzz, mangkuk makanan, bola, ...)
+  // ---------------------------------------------------------------------------
+
+  const FX_OUTLINE = '#3A2630';
+
+  const EFFECTS = {
+    heart: {
+      palette: { r: '#FF5577', h: '#FFC2D0' },
+      map: ['.rr.rr.', 'rhrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
+    },
+    heartSmall: { palette: { r: '#FF7A94' }, map: ['r.r', 'rrr', '.r.'] },
+    z: { palette: { z: '#DCE6FF' }, map: ['zzzz', '..z.', '.z..', 'zzzz'] },
+    sweat: { palette: { d: '#7FD0FF', h: '#E6F7FF' }, map: ['.d.', 'dhd', 'ddd', '.d.'] },
+    bowl: {
+      palette: { k: '#B86A2E', r: '#FF8C8C', c: '#E5484D' },
+      map: ['.kkkkkkk.', 'rrrrrrrrr', '.ccccccc.', '..ccccc..'],
+    },
+    ball: {
+      palette: { r: '#FF5A5A', h: '#FFFFFF' },
+      map: ['.rrr.', 'rhrrr', 'rrrrr', 'rrrrr', '.rrr.'],
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Mata & mulut
+  // ---------------------------------------------------------------------------
+
+  // E = pupil, H = kilau mata, S = kelopak (warna bayangan bulu)
+  function eyeShape(style, state, isLeft) {
+    switch (state) {
+      case 'closed': return [[0, 1, 'E'], [1, 1, 'E']];
+      case 'happy': return [[0, 0, 'E'], [1, 0, 'E'], [-1, 1, 'E'], [2, 1, 'E']];
+      case 'sleep': return [[-1, 0, 'E'], [2, 0, 'E'], [0, 1, 'E'], [1, 1, 'E']];
+      case 'squeeze':
+        return isLeft
+          ? [[0, -1, 'E'], [1, 0, 'E'], [0, 1, 'E']]
+          : [[1, -1, 'E'], [0, 0, 'E'], [1, 1, 'E']];
+      default:
+        return style === 'calm'
+          ? [[0, 0, 'S'], [1, 0, 'S'], [0, 1, 'E'], [1, 1, 'E']]
+          : [[0, 0, 'H'], [1, 0, 'E'], [0, 1, 'E'], [1, 1, 'E']];
+    }
+  }
+
+  const MOUTHS = {
+    small: [[0, 0, 'M'], [1, 0, 'M']],
+    open: [[0, 0, 'M'], [1, 0, 'M'], [0, 1, 'T'], [1, 1, 'T']],
+    tongue: [[0, 0, 'M'], [1, 0, 'M'], [0, 1, 'T'], [1, 1, 'T'], [1, 2, 'T']],
+  };
+
+  // ---------------------------------------------------------------------------
+  // Animasi
+  // ---------------------------------------------------------------------------
+
+  // Kaki: [geser x, panjang] untuk bn (belakang dekat), bf (belakang jauh),
+  // fn (depan dekat), ff (depan jauh). Panjang: -1 pendek, 0 normal, 1 panjang.
+  const L = (bn, bf, fn, ff) => ({ bn, bf, fn, ff });
+  const ALL = (dx, len) => L([dx, len], [dx, len], [dx, len], [dx, len]);
+  const STILL = ALL(0, 0);
+
+  const WALK = [
+    { dy: 0, legs: L([-1, 0], [1, 0], [1, 0], [-1, 0]) },
+    { dy: -1, legs: L([0, 0], [0, 1], [0, 0], [0, 1]) },
+    { dy: 0, legs: L([1, 0], [-1, 0], [-1, 0], [1, 0]) },
+    { dy: -1, legs: L([0, 1], [0, 0], [0, 1], [0, 0]) },
+  ];
+
+  const RUN = [
+    { dy: -1, legs: L([-2, 0], [-1, 0], [2, 0], [1, 0]) },
+    { dy: 0, legs: L([-1, 0], [0, 0], [1, 0], [0, 0]) },
+    { dy: 0, legs: L([1, 0], [2, 0], [-1, 0], [0, 0]) },
+    { dy: -1, legs: L([1, 1], [1, 1], [-1, -1], [-1, -1]) },
+  ];
+
+  const HOP = [
+    { dy: 1, legs: ALL(0, -1) },
+    { dy: -2, legs: L([-1, 1], [-1, 1], [1, 0], [1, 0]) },
+    { dy: -3, legs: ALL(1, -1) },
+    { dy: -1, legs: L([0, 0], [0, 0], [1, 1], [1, 1]) },
+  ];
+
+  const JUMP = [
+    { dy: 1, legs: ALL(0, -1) },
+    { dy: -3, legs: ALL(0, 1) },
+    { dy: -5, legs: STILL },
+    { dy: -3, legs: STILL },
+    { dy: 1, legs: ALL(0, -1) },
+    { dy: 0, legs: STILL },
+  ];
+
+  function wagTail(sp, f, every) {
+    if (!sp.tails) return null;
+    if (sp.defaultTail) return sp.defaultTail;
+    return Math.floor(f / (every || 1)) % 2 === 0 ? 'up1' : 'up2';
+  }
+  function restTail(sp, f) {
+    if (!sp.tails) return null;
+    if (sp.defaultTail) return sp.defaultTail;
+    return Math.floor(f / 2) % 2 === 0 ? 'rest1' : 'rest2';
+  }
+  function hangTail(sp) {
+    if (!sp.tails) return null;
+    return sp.defaultTail || 'hang';
+  }
+
+  const ANIMS = {
+    idle: {
+      label: 'Diam', frames: 8, fps: 5,
+      pose: (sp, f) => ({
+        mode: 'stand', legs: STILL, hdy: f >= 4 ? 1 : 0,
+        tail: wagTail(sp, f, 4), eyes: f === 6 ? 'closed' : 'open',
+      }),
+    },
+    walk: {
+      label: 'Jalan', frames: 4, fps: 8,
+      pose: (sp, f) => {
+        const step = sp.gait === 'hop' ? HOP[f] : WALK[f];
+        return { mode: 'stand', dy: step.dy, legs: step.legs, tail: wagTail(sp, f, 2), eyes: 'open' };
+      },
+    },
+    run: {
+      label: 'Lari', frames: 4, fps: 12,
+      pose: (sp, f) => {
+        const hop = HOP[f];
+        const step = sp.gait === 'hop'
+          ? { dy: hop.dy < 0 ? Math.round(hop.dy * 1.6) : hop.dy, legs: hop.legs }
+          : RUN[f];
+        return { mode: 'stand', dy: step.dy, legs: step.legs, tail: wagTail(sp, f, 1), eyes: 'open' };
+      },
+    },
+    sit: {
+      label: 'Duduk', frames: 8, fps: 4,
+      pose: (sp, f) => ({
+        mode: sp.sitMode, hdy: f >= 4 ? 1 : 0, tail: restTail(sp, f),
+        eyes: f === 5 ? 'closed' : 'open',
+      }),
+    },
+    sleep: {
+      label: 'Tidur', frames: 4, fps: 2,
+      pose: (sp, f) => ({
+        mode: 'lie', hdy: f >= 2 ? 1 : 0, tail: restTail(sp, 0), eyes: 'sleep',
+        fx: (P) => {
+          const out = [];
+          const headW = sp.head[0].length;
+          for (const phase of [f, (f + 2) % 4]) {
+            out.push({ name: 'z', x: P.hx + headW - 3 + phase, y: P.hy - 7 - phase * 3 });
+          }
+          return out;
+        },
+      }),
+    },
+    eat: {
+      label: 'Makan', frames: 4, fps: 5,
+      pose: (sp, f) => ({
+        mode: 'stand', legs: STILL, hdx: 1, hdy: f % 2 === 0 ? 3 : 4,
+        tail: wagTail(sp, f, 1), eyes: 'happy',
+        props: (P) => [{ name: 'bowl', x: P.hx + sp.mouth[0] - 3, y: GROUND - 3 }],
+      }),
+    },
+    happy: {
+      label: 'Senang', frames: 6, fps: 10,
+      pose: (sp, f) => ({
+        mode: 'stand', dy: JUMP[f].dy, legs: JUMP[f].legs, tail: wagTail(sp, f, 1),
+        eyes: 'happy', blush: true, mouth: sp.happyMouth || 'open',
+        fx: (P) => {
+          const hy0 = P.hy - P.dy;
+          return [
+            { name: 'heart', x: P.hx + 7, y: hy0 - 7 - f },
+            { name: 'heartSmall', x: P.hx - 3, y: hy0 - 2 - Math.floor(f / 2) },
+          ];
+        },
+      }),
+    },
+    drag: {
+      label: 'Dibawa', frames: 4, fps: 6,
+      pose: (sp, f) => {
+        const swing = [1, 0, -1, 0][f];
+        return {
+          mode: 'stand', dy: -6,
+          legs: L([swing, 1], [-swing, 1], [swing, 1], [-swing, 1]),
+          tail: hangTail(sp), eyes: 'open', mouth: 'small',
+          fx: (P) => (f < 2 ? [{ name: 'sweat', x: P.hx + sp.head[0].length, y: P.hy + 1 + f }] : []),
+        };
+      },
+    },
+    fall: {
+      label: 'Jatuh', frames: 2, fps: 8,
+      pose: (sp, f) => ({
+        mode: 'stand', dy: -4,
+        legs: f === 0 ? L([-2, -1], [-1, -1], [2, -1], [1, -1]) : L([-2, 0], [-1, 0], [2, 0], [1, 0]),
+        tail: sp.tails && !sp.defaultTail ? 'up2' : wagTail(sp, 0), eyes: 'squeeze', mouth: 'open',
+      }),
+    },
+    climb: { label: 'Manjat dinding', from: 'walk', transform: 'rotCCW' },
+    ceiling: { label: 'Jalan terbalik', from: 'walk', transform: 'vflip' },
+  };
+
+  // Lengkapi frames/fps animasi turunan dari animasi asalnya.
+  for (const a of Object.values(ANIMS)) {
+    if (a.from) {
+      a.frames = ANIMS[a.from].frames;
+      a.fps = ANIMS[a.from].fps;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Penyusun frame
+  // ---------------------------------------------------------------------------
+
+  function blank() { return new Array(W * H).fill(null); }
+
+  function darken(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k));
+    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+
+  function stamp(tmp, part) {
+    const { map, x: x0, y: y0, pal, shade } = part;
+    for (let r = 0; r < map.length; r++) {
+      const row = map[r];
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c];
+        if (ch === '.') continue;
+        const x = x0 + c;
+        const y = y0 + r;
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const col = pal[ch];
+        tmp[y * W + x] = shade ? darken(col, 0.82) : col;
+      }
+    }
+  }
+
+  // Gambar satu lapisan: semua potongan digabung, lalu diberi outline 4-arah
+  // di sekeliling gabungannya, ditimpa ke kanvas utama.
+  function drawLayer(grid, parts, outline) {
+    const tmp = blank();
+    for (const p of parts) stamp(tmp, p);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (tmp[i]) continue;
+        if ((x > 0 && tmp[i - 1]) || (x < W - 1 && tmp[i + 1]) ||
+            (y > 0 && tmp[i - W]) || (y < H - 1 && tmp[i + W])) {
+          grid[i] = outline;
+        }
+      }
+    }
+    for (let i = 0; i < tmp.length; i++) if (tmp[i]) grid[i] = tmp[i];
+  }
+
+  function put(grid, x, y, color) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    grid[y * W + x] = color;
+  }
+
+  function legMap(sp, len) {
+    const leg = sp.leg;
+    if (len > 0) return [leg[0]].concat(leg);
+    if (len < 0) return leg.slice(0, leg.length - 2).concat(leg.slice(-1));
+    return leg;
+  }
+
+  function drawFace(grid, sp, hx, hy, o) {
+    const colors = {
+      E: sp.eye, H: SHARED.eyeHighlight, S: sp.palette.s,
+      M: SHARED.mouth, T: SHARED.tongue,
+    };
+    if (o.blush) for (const [x, y] of sp.blush) put(grid, hx + x, hy + y, SHARED.blush);
+    sp.eyes.forEach(([ex, ey], i) => {
+      for (const [x, y, k] of eyeShape(sp.eyeStyle, o.eyes || 'open', i === 0)) {
+        put(grid, hx + ex + x, hy + ey + y, colors[k]);
+      }
+    });
+    if (o.mouth) {
+      for (const [x, y, k] of MOUTHS[o.mouth]) put(grid, hx + sp.mouth[0] + x, hy + sp.mouth[1] + y, colors[k]);
+    }
+  }
+
+  function effectPart(p) {
+    const fx = EFFECTS[p.name];
+    return { map: fx.map, x: p.x, y: p.y, pal: fx.palette };
+  }
+
+  function buildPose(sp, o) {
+    const pal = sp.palette;
+    const dx = o.dx || 0;
+    const dy = o.dy || 0;
+    let bodyMap = sp.body;
+    let base;
+    let headRel;
+    let tailAt = null;
+    let withLegs = false;
+
+    if (o.mode === 'sit' && sp.sit) {
+      bodyMap = sp.sit.map;
+      base = sp.sit.pos;
+      headRel = sp.sit.head;
+      tailAt = sp.sit.tail;
+    } else if (o.mode === 'lie' || o.mode === 'loaf' || o.mode === 'sit') {
+      base = sp.lie.pos;
+      headRel = o.mode === 'lie' ? sp.lie.head : sp.lie.loafHead;
+    } else {
+      base = sp.stand.pos;
+      headRel = sp.stand.head;
+      withLegs = true;
+    }
+
+    const bx = base[0] + dx;
+    const by = base[1] + dy;
+    const hx = bx + headRel[0] + (o.hdx || 0);
+    const hy = by + headRel[1] + (o.hdy || 0);
+    const P = { bx, by, hx, hy, dy };
+
+    const grid = blank();
+    const far = [];
+    const main = [];
+
+    if (o.tail && sp.tails && sp.tails[o.tail]) {
+      const t = sp.tails[o.tail];
+      const at = (tailAt && o.tail.startsWith('rest')) ? tailAt : t.at;
+      main.push({ map: t.map, x: bx + at[0], y: by + at[1], pal });
+    }
+    main.push({ map: bodyMap, x: bx, y: by, pal });
+
+    if (withLegs) {
+      const legs = o.legs || STILL;
+      const ly = by + bodyMap.length;
+      const slot = sp.stand.legs;
+      const leg = (k) => ({
+        map: legMap(sp, legs[k][1]), x: bx + slot[k] + legs[k][0], y: ly, pal, shade: k[1] === 'f',
+      });
+      far.push(leg('bf'), leg('ff'));
+      main.push(leg('bn'), leg('fn'));
+    }
+
+    if (far.length) drawLayer(grid, far, sp.outline);
+    drawLayer(grid, main, sp.outline);
+    drawLayer(grid, [{ map: sp.head, x: hx, y: hy, pal }], sp.outline);
+    if (sp.hat) drawLayer(grid, [{ map: sp.hat.map, x: hx + sp.hat.at[0], y: hy + sp.hat.at[1], pal }], sp.outline);
+    drawFace(grid, sp, hx, hy, o);
+
+    const props = typeof o.props === 'function' ? o.props(P) : (o.props || []);
+    for (const p of props) drawLayer(grid, [effectPart(p)], FX_OUTLINE);
+    const fx = typeof o.fx === 'function' ? o.fx(P) : (o.fx || []);
+    for (const p of fx) drawLayer(grid, [effectPart(p)], FX_OUTLINE);
+
+    return grid;
+  }
+
+  function transform(grid, kind) {
+    const out = blank();
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const v = grid[y * W + x];
+        if (!v) continue;
+        let nx = x;
+        let ny = y;
+        if (kind === 'rotCCW') { nx = y; ny = W - 1 - x; }
+        else if (kind === 'vflip') { ny = H - 1 - y; }
+        else if (kind === 'hflip') { nx = W - 1 - x; }
+        out[ny * W + nx] = v;
+      }
+    }
+    return out;
+  }
+
+  const cache = new Map();
+
+  /** Susun satu frame → array W*H berisi '#RRGGBB' atau null (transparan). */
+  function compose(speciesId, animId, frame) {
+    const key = speciesId + '/' + animId + '/' + frame;
+    if (cache.has(key)) return cache.get(key);
+    const sp = SPECIES[speciesId];
+    const anim = ANIMS[animId];
+    if (!sp) throw new Error('Hewan tidak dikenal: ' + speciesId);
+    if (!anim) throw new Error('Animasi tidak dikenal: ' + animId);
+    const f = ((frame % anim.frames) + anim.frames) % anim.frames;
+    const grid = anim.from
+      ? transform(compose(speciesId, anim.from, f), anim.transform)
+      : buildPose(sp, anim.pose(sp, f));
+    cache.set(key, grid);
+    return grid;
+  }
+
+  /** Gambar frame ke canvas 2D (browser). */
+  function draw(ctx, grid, x, y, scale, flip) {
+    for (let py = 0; py < H; py++) {
+      for (let px = 0; px < W; px++) {
+        const c = grid[py * W + px];
+        if (!c) continue;
+        ctx.fillStyle = c;
+        const dx = flip ? (W - 1 - px) : px;
+        ctx.fillRect(x + dx * scale, y + py * scale, scale, scale);
+      }
+    }
+  }
+
+  /** Gambar efek tunggal (mis. hati, bola) ke grid kecil sendiri. */
+  function composeEffect(name) {
+    const fx = EFFECTS[name];
+    const w = fx.map[0].length + 2;
+    const h = fx.map.length + 2;
+    const grid = new Array(w * h).fill(null);
+    const ink = (x, y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2 && fx.map[y - 1][x - 1] !== '.';
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (ink(x, y)) grid[y * w + x] = fx.palette[fx.map[y - 1][x - 1]];
+        else if (ink(x - 1, y) || ink(x + 1, y) || ink(x, y - 1) || ink(x, y + 1)) grid[y * w + x] = FX_OUTLINE;
+      }
+    }
+    return { w, h, grid };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Validasi peta: semua baris sama panjang & semua huruf ada di palet.
+  // ---------------------------------------------------------------------------
+
+  function checkMap(where, map, pal) {
+    const width = map[0].length;
+    map.forEach((row, i) => {
+      if (row.length !== width) throw new Error(`${where}: baris ${i} panjangnya ${row.length}, harusnya ${width}`);
+      for (const ch of row) {
+        if (ch !== '.' && !pal[ch]) throw new Error(`${where}: huruf '${ch}' tidak ada di palet`);
+      }
+    });
+  }
+
+  for (const [id, sp] of Object.entries(SPECIES)) {
+    checkMap(id + '.head', sp.head, sp.palette);
+    checkMap(id + '.body', sp.body, sp.palette);
+    checkMap(id + '.leg', sp.leg, sp.palette);
+    if (sp.sit) checkMap(id + '.sit', sp.sit.map, sp.palette);
+    if (sp.hat) checkMap(id + '.hat', sp.hat.map, sp.palette);
+    if (sp.tails) for (const [k, t] of Object.entries(sp.tails)) checkMap(`${id}.tails.${k}`, t.map, sp.palette);
+  }
+  for (const [id, fx] of Object.entries(EFFECTS)) checkMap('fx.' + id, fx.map, fx.palette);
+
+  return { W, H, GROUND, SPECIES, ANIMS, EFFECTS, compose, composeEffect, draw };
+});
+
+</script>
+<script data-src="../art/vector-pets.js">
+/*
+ * Virtual Pet — gaya "kartun halus" (vektor).
+ *
+ * Hewan digambar langsung dengan path Canvas 2D: bentuk bulat, garis tepi
+ * tebal, bayangan lembut. Animasi berupa fungsi waktu (bukan frame), jadi
+ * gerakannya mulus dengan squash & stretch.
+ *
+ * Koordinat: kotak 100×100 unit, titik (0,0) = tengah bawah (telapak kaki),
+ * y ke atas bernilai negatif. Hewan menghadap kanan; menghadap kiri = dicerminkan.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.VectorPets = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const LW = 2.4; // tebal garis tepi (unit)
+  const FX_INK = '#3A2630';
+
+  // ---------------------------------------------------------------------------
+  // Alat gambar
+  // ---------------------------------------------------------------------------
+
+  function ell(g, cx, cy, rx, ry, rot) {
+    g.beginPath();
+    g.ellipse(cx, cy, Math.max(rx, 0.01), Math.max(ry, 0.01), rot || 0, 0, TAU);
+  }
+  function fill(g, c) { g.fillStyle = c; g.fill(); }
+  function stroke(g, c, w) { g.strokeStyle = c; g.lineWidth = w || LW; g.stroke(); }
+  function blob(g, x, y, rx, ry, fillC, ol, rot, lw) {
+    ell(g, x, y, rx, ry, rot);
+    if (fillC) fill(g, fillC);
+    if (ol) stroke(g, ol, lw);
+  }
+  function clipped(g, pathFn, drawFn) {
+    g.save();
+    pathFn();
+    g.clip();
+    drawFn();
+    g.restore();
+  }
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k));
+    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Wajah
+  // ---------------------------------------------------------------------------
+
+  function eye(g, P, C, x, y, isLeft, style) {
+    g.lineCap = 'round';
+    const st = P.eyes;
+    if (st === 'open') {
+      const small = style === 'calm'; // capybara: mata kecil yang kalem
+      const rx = small ? 2.5 : 3.3;
+      const ry = small ? 2.9 : 4.2;
+      const open = 1 - P.blink;
+      if (open < 0.3) {
+        g.strokeStyle = C.eye;
+        g.lineWidth = 1.8;
+        g.beginPath();
+        g.moveTo(x - 3, y + 0.8);
+        g.lineTo(x + 3, y + 0.8);
+        g.stroke();
+        return;
+      }
+      blob(g, x, y + (1 - open) * 2, rx, ry * open, C.eye);
+      if (open > 0.6) {
+        blob(g, x - rx * 0.33, y - ry * 0.36, rx * 0.4, ry * 0.33, '#FFFFFF');
+        blob(g, x + rx * 0.4, y + ry * 0.4, rx * 0.18, rx * 0.18, '#FFFFFF');
+      }
+      return;
+    }
+    g.strokeStyle = C.eye;
+    g.lineWidth = 1.9;
+    g.beginPath();
+    if (st === 'closed') {
+      g.moveTo(x - 3, y + 0.8);
+      g.lineTo(x + 3, y + 0.8);
+    } else if (st === 'happy') {
+      g.arc(x, y + 2.4, 3.3, Math.PI * 1.12, Math.PI * 1.88);
+    } else if (st === 'sleep') {
+      g.arc(x, y - 1.4, 3.3, Math.PI * 0.12, Math.PI * 0.88);
+    } else if (st === 'squeeze') {
+      const d = isLeft ? 1 : -1;
+      g.moveTo(x - 2.4 * d, y - 3);
+      g.lineTo(x + 2.2 * d, y);
+      g.lineTo(x - 2.4 * d, y + 3);
+    }
+    g.stroke();
+  }
+
+  function nose(g, C, F) {
+    const [x, y] = F.nose;
+    if (F.noseKind === 'cat') {
+      g.beginPath();
+      g.moveTo(x - 2.4, y - 1);
+      g.quadraticCurveTo(x, y - 2.1, x + 2.4, y - 1);
+      g.quadraticCurveTo(x + 1, y + 1.9, x, y + 2);
+      g.quadraticCurveTo(x - 1, y + 1.9, x - 2.4, y - 1);
+      fill(g, C.nose);
+    } else if (F.noseKind === 'dog') {
+      blob(g, x, y, 3.4, 2.4, C.nose);
+      blob(g, x - 1.1, y - 0.9, 1.1, 0.6, 'rgba(255,255,255,.7)');
+    } else if (F.noseKind === 'rabbit') {
+      blob(g, x, y, 2, 1.4, C.nose);
+    }
+  }
+
+  function mouth(g, P, C, F) {
+    const at = F.mouthAt || [F.nose[0], F.mouthY];
+    const kind = P.mouth || F.mouthKind;
+    const [mx, my] = at;
+    g.lineCap = 'round';
+    if (kind === 'w') {
+      const r = F.mouthR || 1.9;
+      g.strokeStyle = C.ol;
+      g.lineWidth = 1.3;
+      g.beginPath();
+      g.moveTo(mx, F.nose[1] + 1.8);
+      g.lineTo(mx, my);
+      g.stroke();
+      g.beginPath();
+      g.arc(mx - r, my, r, 0, Math.PI);
+      g.stroke();
+      g.beginPath();
+      g.arc(mx + r, my, r, 0, Math.PI);
+      g.stroke();
+    } else if (kind === 'open' || kind === 'tongue') {
+      const path = () => ell(g, mx, my + 2, 2.9, 2.7);
+      path();
+      fill(g, '#7A2E3A');
+      clipped(g, path, () => blob(g, mx, my + 4.2, 2.5, 1.7, '#F47C93'));
+      if (kind === 'tongue') {
+        g.beginPath();
+        g.roundRect(mx - 2, my + 3.2, 4, 4.8, 2);
+        fill(g, '#F47C93');
+        stroke(g, C.ol, 1.1);
+      }
+    } else if (kind === 'small') {
+      blob(g, mx, my + 1.5, 1.5, 1.7, '#7A2E3A');
+    }
+  }
+
+  function face(g, P, C, F) {
+    if (P.blush) for (const [x, y] of F.blush) blob(g, x, y, 3.5, 2.1, 'rgba(255,110,145,.42)');
+    F.eyes.forEach(([x, y], i) => eye(g, P, C, x, y, i === 0, F.eyeStyle));
+    nose(g, C, F);
+    mouth(g, P, C, F);
+  }
+
+  function catEar(g, s) {
+    const tx = 1.6 * s;
+    g.beginPath();
+    g.moveTo(-6.5, 5);
+    g.quadraticCurveTo(-4, -3, tx - 1.5, -10.5);
+    g.quadraticCurveTo(tx, -12.8, tx + 1.5, -10.5);
+    g.quadraticCurveTo(4, -3, 6.5, 5);
+    g.closePath();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hewan
+  // ---------------------------------------------------------------------------
+
+  const SPECIES = {
+    cat: {
+      name: 'Kucing',
+      C: { body: '#F4A748', dark: '#D9812C', belly: '#FFF3E2', pink: '#F7A1B5', nose: '#E46F8C', ol: '#4A2A1C', eye: '#2A1912' },
+      gait: 'walk',
+      body: { cx: -4, cy: -20, rx: 20, ry: 12.5 },
+      legs: { y: -13, len: 13, w: 7.5, x: { bn: -14, bf: -10, fn: 6, ff: 10 }, paw: 'belly' },
+      head: [13, -42],
+      sit: { kind: 'sit', head: [6, -41], tailBase: [-15, -4] },
+      lie: { kind: 'lie', head: [13, -20], tailBase: [-24, -5] },
+      tail: { base: [-21, -26], w: 5.6, up: [-7, -4, -10, -16, -4, -23], rest: [-5, 4, -12, 5, -19, 0], tip: 'dark' },
+      eat: { dx: 4, dy: 17, bowlX: 20 },
+      shadow: 22,
+      marks(g, C, b) {
+        g.strokeStyle = C.dark;
+        g.lineWidth = 2.1;
+        g.lineCap = 'round';
+        for (const x of [b.cx - 10, b.cx - 4, b.cx + 2]) {
+          g.beginPath();
+          g.moveTo(x, b.cy - b.ry);
+          g.quadraticCurveTo(x + 1.6, b.cy - b.ry + 3.5, x + 0.6, b.cy - b.ry + 6.5);
+          g.stroke();
+        }
+      },
+      drawHead(g, P, C) {
+        for (const s of [-1, 1]) {
+          g.save();
+          g.translate(s * 9.5, -9.5);
+          g.rotate(s * (0.16 + (P.ear || 0)));
+          catEar(g, s);
+          fill(g, C.body);
+          stroke(g, C.ol);
+          g.save();
+          g.translate(0, 1.8);
+          g.scale(0.52, 0.52);
+          catEar(g, s);
+          fill(g, C.pink);
+          g.restore();
+          g.restore();
+        }
+        const head = () => ell(g, 0, 0, 17.5, 15);
+        head();
+        fill(g, C.body);
+        clipped(g, head, () => {
+          blob(g, -6, -8, 9, 4.5, 'rgba(255,255,255,.22)', null, -0.35);
+          g.strokeStyle = C.dark;
+          g.lineWidth = 1.8;
+          g.lineCap = 'round';
+          for (const [x0, x1] of [[-4.6, -3.8], [0, 0], [4.6, 3.8]]) {
+            g.beginPath();
+            g.moveTo(x0, -15.5);
+            g.lineTo(x1, -10.8);
+            g.stroke();
+          }
+          blob(g, 0, 7.5, 9.5, 6.5, C.belly);
+        });
+        head();
+        stroke(g, C.ol);
+        face(g, P, C, {
+          eyes: [[-7, -1.5], [7, -1.5]], nose: [0, 3.4], noseKind: 'cat',
+          mouthY: 5.4, mouthKind: 'w', mouthR: 1.9, blush: [[-11.5, 4.8], [11.5, 4.8]],
+        });
+      },
+    },
+
+    dog: {
+      name: 'Anjing',
+      C: {
+        body: '#FBF2E4', dark: '#E3CFB4', belly: '#FFFFFF', ear: '#9A5C33', patch: '#C98A55',
+        nose: '#3A2620', ol: '#3E2A20', eye: '#2A1C15',
+      },
+      gait: 'walk',
+      happyMouth: 'tongue',
+      body: { cx: -4, cy: -20, rx: 20, ry: 12.5 },
+      legs: { y: -13, len: 13, w: 7.5, x: { bn: -14, bf: -10, fn: 6, ff: 10 }, paw: null },
+      head: [12, -42],
+      sit: { kind: 'sit', head: [5, -41], tailBase: [-15, -4] },
+      lie: { kind: 'lie', head: [12, -20], tailBase: [-24, -5] },
+      tail: { base: [-21, -27], w: 5.2, up: [-5, -3, -8, -10, -4, -15], rest: [-4, 3, -9, 4, -14, 1] },
+      eat: { dx: 4, dy: 17, bowlX: 19 },
+      shadow: 22,
+      marks(g, C, b) {
+        blob(g, b.cx - 3, b.cy - b.ry + 2.5, 7.5, 5, C.patch, null, 0.15);
+      },
+      drawHead(g, P, C) {
+        const head = () => ell(g, 0, 0, 17, 15.5);
+        head();
+        fill(g, C.body);
+        clipped(g, head, () => {
+          blob(g, -6, -8.5, 9, 4.5, 'rgba(255,255,255,.5)', null, -0.35);
+          blob(g, 7.6, -2.6, 6.8, 6.4, C.patch, null, 0.2);
+          blob(g, 0, 7.5, 10, 7, C.belly);
+        });
+        head();
+        stroke(g, C.ol);
+        for (const s of [-1, 1]) {
+          g.save();
+          g.translate(s * 14.2, -8.5);
+          g.rotate(s * (-0.2 - (P.ear || 0)));
+          blob(g, 0, 8.5, 6, 11, C.ear, C.ol);
+          g.restore();
+        }
+        face(g, P, C, {
+          eyes: [[-7, -1.5], [7.6, -1.5]], nose: [0, 3.2], noseKind: 'dog',
+          mouthY: 6.2, mouthKind: 'w', mouthR: 2.1, blush: [[-10, 5.8], [10.5, 5.8]],
+        });
+      },
+    },
+
+    capybara: {
+      name: 'Capybara',
+      C: {
+        body: '#B98250', dark: '#94603A', belly: '#C99466', muzzle: '#A06C44', nose: '#4A2E1C',
+        ol: '#3A2416', eye: '#24160E', yuzu: '#FFB833', yuzuLight: '#FFE08A', leaf: '#5DB64A',
+      },
+      gait: 'walk',
+      body: { cx: -6, cy: -17, rx: 23, ry: 13 },
+      legs: { y: -10, len: 10, w: 8, x: { bn: -19, bf: -15, fn: 7, ff: 11 }, paw: 'dark' },
+      head: [15, -32],
+      sit: { kind: 'loaf', head: [15, -28] },
+      lie: { kind: 'loaf', head: [16, -25] },
+      tail: null,
+      eat: { dx: 3, dy: 12, bowlX: 30 },
+      shadow: 26,
+      drawHead(g, P, C) {
+        blob(g, -8, -11.8, 3.6, 3, C.dark, C.ol, -0.3);
+        const head = () => {
+          g.beginPath();
+          g.moveTo(-15, -2);
+          g.bezierCurveTo(-15, -11, -9, -13.5, -2, -13.5);
+          g.lineTo(8, -12.5);
+          g.bezierCurveTo(14, -12, 18, -8, 18, -1);
+          g.lineTo(18, 5);
+          g.bezierCurveTo(18, 10, 15, 11.5, 11, 11.5);
+          g.lineTo(-6, 11.5);
+          g.bezierCurveTo(-12, 11.5, -15, 7, -15, -2);
+          g.closePath();
+        };
+        head();
+        fill(g, C.body);
+        clipped(g, head, () => {
+          blob(g, -4, -9, 9, 3.4, 'rgba(255,255,255,.16)', null, -0.1);
+          blob(g, 14.5, 3, 7.5, 10.5, C.muzzle);
+        });
+        head();
+        stroke(g, C.ol);
+        blob(g, 16, -3, 1.1, 1.7, C.nose);
+        if (!P.mouth) {
+          g.strokeStyle = C.ol;
+          g.lineWidth = 1.2;
+          g.beginPath();
+          g.moveTo(17.4, 7.2);
+          g.quadraticCurveTo(15.8, 8.8, 13.6, 8.2);
+          g.stroke();
+        }
+        face(g, P, C, {
+          eyes: [[3, -4.5]], eyeStyle: 'calm', nose: [16, -3], noseKind: 'none',
+          mouthAt: [14.5, 6], mouthKind: 'none', blush: [[7.5, 3.5]],
+        });
+        // jeruk di kepala
+        g.save();
+        g.translate(-1, -18);
+        blob(g, 0, 0, 5.4, 5, C.yuzu, C.ol, 0, 1.9);
+        blob(g, -1.8, -1.7, 1.8, 1.1, C.yuzuLight, null, -0.5);
+        g.strokeStyle = C.ol;
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.moveTo(0, -5);
+        g.lineTo(0.3, -6.4);
+        g.stroke();
+        blob(g, 2.7, -6.5, 2.9, 1.4, C.leaf, C.ol, -0.45, 1.2);
+        g.restore();
+      },
+    },
+
+    rabbit: {
+      name: 'Kelinci',
+      C: { body: '#CFC8DD', dark: '#ADA4C2', belly: '#FBF9FF', pink: '#F7AFC2', nose: '#E87C95', ol: '#3B3449', eye: '#2B2536' },
+      gait: 'hop',
+      body: { cx: -4, cy: -17, rx: 17, ry: 12 },
+      legs: { y: -9, len: 9, w: 7, x: { bn: -12, bf: -9, fn: 5, ff: 8 }, paw: 'belly' },
+      puff: [-20, -20, 5.5],
+      head: [10, -37],
+      sit: { kind: 'loaf', head: [10, -32] },
+      lie: { kind: 'loaf', head: [11, -29] },
+      tail: null,
+      eat: { dx: 4, dy: 14, bowlX: 19 },
+      shadow: 20,
+      drawHead(g, P, C) {
+        for (const s of [-1, 1]) {
+          g.save();
+          g.translate(s * 5.5, -9.5);
+          g.rotate(s * (0.15 + (P.ear || 0)));
+          blob(g, 0, -12, 4.7, 12.5, C.body, C.ol);
+          blob(g, 0, -11, 2.2, 9, C.pink);
+          g.restore();
+        }
+        const head = () => ell(g, 0, 0, 15.5, 13.5);
+        head();
+        fill(g, C.body);
+        clipped(g, head, () => {
+          blob(g, -5, -7, 8, 4, 'rgba(255,255,255,.3)', null, -0.3);
+          blob(g, 0, 6.5, 7.8, 5.4, C.belly);
+        });
+        head();
+        stroke(g, C.ol);
+        face(g, P, C, {
+          eyes: [[-6.3, -1.5], [6.3, -1.5]], nose: [0, 3], noseKind: 'rabbit',
+          mouthY: 4.6, mouthKind: 'w', mouthR: 1.5, blush: [[-9.8, 4.2], [9.8, 4.2]],
+        });
+      },
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Badan, kaki, ekor
+  // ---------------------------------------------------------------------------
+
+  function bodyBlob(g, sp, cx, cy, rx, ry, belly) {
+    const C = sp.C;
+    const path = () => ell(g, cx, cy, rx, ry);
+    path();
+    fill(g, C.body);
+    clipped(g, path, () => {
+      if (belly) blob(g, belly[0], belly[1], belly[2], belly[3], C.belly);
+      else blob(g, cx + rx * 0.15, cy + ry * 0.92, rx * 0.68, ry * 0.5, C.belly);
+      blob(g, cx - rx * 0.25, cy - ry * 0.6, rx * 0.5, ry * 0.22, 'rgba(255,255,255,.2)', null, -0.08);
+      if (sp.marks) sp.marks(g, C, { cx, cy, rx, ry });
+    });
+    path();
+    stroke(g, C.ol);
+  }
+
+  function leg(g, sp, hx, hy, a, len, far) {
+    const C = sp.C;
+    const w = sp.legs.w;
+    const pawC = sp.legs.paw ? C[sp.legs.paw] : null;
+    const path = () => { g.beginPath(); g.roundRect(-w / 2, -w, w, len + w, w / 2); };
+    g.save();
+    g.translate(hx, hy);
+    g.rotate(-a);
+    path();
+    fill(g, far ? C.dark : C.body);
+    if (pawC) clipped(g, path, () => blob(g, 0, len - 0.6, w / 2 + 1, 2.7, far ? shade(pawC, 0.9) : pawC));
+    path();
+    stroke(g, C.ol);
+    g.restore();
+  }
+
+  function drawTail(g, sp, base, p, angle) {
+    const C = sp.C;
+    const w = sp.tail.w;
+    const path = () => {
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]);
+    };
+    g.save();
+    g.translate(base[0], base[1]);
+    g.rotate(angle || 0);
+    g.lineCap = 'round';
+    path();
+    stroke(g, C.ol, w + LW * 2);
+    path();
+    stroke(g, C.body, w);
+    if (sp.tail.tip) blob(g, p[4], p[5], w / 2, w / 2, C[sp.tail.tip]);
+    g.restore();
+  }
+
+  function pawColor(sp) { return sp.legs.paw ? sp.C[sp.legs.paw] : sp.C.body; }
+
+  function drawStand(g, sp, P) {
+    const L = sp.legs;
+    const len = L.len * P.legStretch;
+    if (sp.tail) drawTail(g, sp, sp.tail.base, sp.tail.up, P.tail);
+    if (sp.puff) blob(g, sp.puff[0], sp.puff[1], sp.puff[2], sp.puff[2], sp.C.belly, sp.C.ol);
+    leg(g, sp, L.x.bf, L.y, P.legs.bf, len, true);
+    leg(g, sp, L.x.ff, L.y, P.legs.ff, len, true);
+    leg(g, sp, L.x.bn, L.y, P.legs.bn, len, false);
+    leg(g, sp, L.x.fn, L.y, P.legs.fn, len, false);
+    const b = sp.body;
+    bodyBlob(g, sp, b.cx, b.cy, b.rx, b.ry);
+  }
+
+  function drawSit(g, sp, P) {
+    const C = sp.C;
+    if (sp.tail) drawTail(g, sp, sp.sit.tailBase, sp.tail.rest, P.tail);
+    leg(g, sp, 1.5, -15, 0, 15, true);
+    bodyBlob(g, sp, -5, -17, 13.5, 14.5, [4, -15, 6.5, 11]);
+    blob(g, -11, -9, 10, 8.5, C.body, C.ol, -0.25);
+    blob(g, -3, -2.7, 6, 2.8, pawColor(sp), C.ol);
+    leg(g, sp, 5.5, -15, 0, 15, false);
+  }
+
+  function drawLie(g, sp, P) {
+    const C = sp.C;
+    const br = P.breathe || 0;
+    if (sp.tail) drawTail(g, sp, sp.lie.tailBase, sp.tail.rest, P.tail);
+    bodyBlob(g, sp, -5, -9.5 - br * 0.5, 21, 9.5 + br * 0.5);
+    blob(g, 10.5, -2.4, 5.6, 2.7, pawColor(sp), C.ol);
+    blob(g, 17, -2.6, 5.3, 2.6, pawColor(sp), C.ol);
+  }
+
+  function drawLoaf(g, sp, P) {
+    const C = sp.C;
+    const b = sp.body;
+    const br = P.breathe || 0;
+    const ry = b.ry * (1 + br * 0.035);
+    const cy = -ry + 0.4;
+    if (sp.puff) blob(g, sp.puff[0], sp.puff[1] + (cy - b.cy), sp.puff[2], sp.puff[2], C.belly, C.ol);
+    bodyBlob(g, sp, b.cx, cy, b.rx + 1, ry);
+    blob(g, b.cx + b.rx * 0.62, -2.4, 5.4, 2.6, pawColor(sp), C.ol);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Efek & properti
+  // ---------------------------------------------------------------------------
+
+  function heartPath(g, cx, top, s) {
+    g.beginPath();
+    g.moveTo(cx, top + s * 0.3);
+    g.bezierCurveTo(cx, top, cx - s * 0.5, top, cx - s * 0.5, top + s * 0.3);
+    g.bezierCurveTo(cx - s * 0.5, top + s * 0.6, cx, top + s * 0.78, cx, top + s);
+    g.bezierCurveTo(cx, top + s * 0.78, cx + s * 0.5, top + s * 0.6, cx + s * 0.5, top + s * 0.3);
+    g.bezierCurveTo(cx + s * 0.5, top, cx, top, cx, top + s * 0.3);
+    g.closePath();
+  }
+
+  function bowlUnits(g, x) {
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(x - 13, -9);
+    g.lineTo(x + 13, -9);
+    g.quadraticCurveTo(x + 12, 0, x + 6, 0);
+    g.lineTo(x - 6, 0);
+    g.quadraticCurveTo(x - 12, 0, x - 13, -9);
+    g.closePath();
+    fill(g, '#E5484D');
+    stroke(g, FX_INK, 2);
+    for (const [dx, dy] of [[-7, -10], [-3, -11.2], [1.5, -10.6], [5.5, -11], [8.5, -9.8], [-0.5, -12.8], [4, -13.2]]) {
+      blob(g, x + dx, dy, 2.4, 1.9, '#B86A2E', FX_INK, 0, 1.2);
+    }
+    blob(g, x, -9, 13, 1.6, '#FF8C8C', FX_INK, 0, 1.6);
+    blob(g, x - 6, -5, 3, 1.4, 'rgba(255,255,255,.35)');
+  }
+
+  function ballUnits(g, r) {
+    const path = () => ell(g, 0, 0, r, r);
+    path();
+    fill(g, '#FF5A5A');
+    clipped(g, path, () => {
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(-r, -r * 0.22, r * 2, r * 0.44);
+      blob(g, -r * 0.35, -r * 0.5, r * 0.28, r * 0.18, 'rgba(255,255,255,.9)', null, -0.5);
+    });
+    path();
+    stroke(g, FX_INK, 2);
+  }
+
+  function drawFx(g, f, hx, hy, flip) {
+    const a = f.a == null ? 1 : Math.max(0, Math.min(1, f.a));
+    if (a <= 0.01) return;
+    g.save();
+    g.globalAlpha = a;
+    if (f.type === 'bowl') {
+      bowlUnits(g, f.x);
+    } else {
+      const x = hx + f.dx;
+      const y = hy + f.dy;
+      if (f.type === 'heart') {
+        heartPath(g, x, y, f.s);
+        fill(g, '#FF5577');
+        stroke(g, FX_INK, 1.6);
+        blob(g, x - f.s * 0.24, y + f.s * 0.24, f.s * 0.1, f.s * 0.07, 'rgba(255,255,255,.8)', null, -0.6);
+      } else if (f.type === 'z') {
+        g.translate(x, y);
+        if (flip) g.scale(-1, 1);
+        g.font = `900 ${f.s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.lineJoin = 'round';
+        g.lineWidth = 2.4;
+        g.strokeStyle = FX_INK;
+        g.strokeText('z', 0, 0);
+        g.fillStyle = '#DCE6FF';
+        g.fillText('z', 0, 0);
+      } else if (f.type === 'sweat') {
+        const s = f.s;
+        g.beginPath();
+        g.moveTo(x, y - s);
+        g.quadraticCurveTo(x + s * 0.75, y, x + s * 0.55, y + s * 0.45);
+        g.arc(x, y + s * 0.4, s * 0.55, 0.1, Math.PI - 0.1);
+        g.quadraticCurveTo(x - s * 0.75, y, x, y - s);
+        fill(g, '#7FD0FF');
+        stroke(g, FX_INK, 1.4);
+      }
+    }
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pose & animasi
+  // ---------------------------------------------------------------------------
+
+  function pose(extra) {
+    return Object.assign({
+      mode: 'stand', y: 0, sx: 1, sy: 1, rot: 0, pivot: [0, -25],
+      legs: { bn: 0, bf: 0, fn: 0, ff: 0 }, legStretch: 1, tail: 0,
+      head: { dx: 0, dy: 0, tilt: 0 }, eyes: 'open', blink: 0, mouth: null,
+      blush: false, ear: 0, shadow: 1, breathe: 0, fx: [],
+    }, extra);
+  }
+
+  function blinkAt(t, period, off) {
+    const u = (((t + (off || 0)) % period) + period) % period;
+    return u < 0.16 ? Math.sin((u / 0.16) * Math.PI) : 0;
+  }
+
+  function earTwitch(t) {
+    const u = ((t % 4.3) + 4.3) % 4.3;
+    return u < 0.3 ? 0.12 * Math.sin((u / 0.3) * TAU) : 0;
+  }
+
+  const phase = (t, period) => ((t % period) + period) % period / period;
+
+  function walk(sp, t, period) {
+    const ph = TAU * t / period;
+    const s = Math.sin(ph);
+    const c = Math.cos(ph);
+    const a = 0.42 * s;
+    return pose({
+      y: -1.4 * c * c, legs: { fn: a, bf: a, bn: -a, ff: -a },
+      head: { dx: 0, dy: 0.8 * Math.cos(2 * ph), tilt: 0.04 * s },
+      tail: 0.25 * s, blink: blinkAt(t, 3.6),
+    });
+  }
+
+  function gallop(sp, t, period) {
+    const ph = TAU * t / period;
+    return pose({
+      y: -3.5 * Math.max(0, Math.sin(ph + 1.3)), rot: 0.08 * Math.sin(ph + 0.4),
+      sx: 1 + 0.05 * Math.sin(ph), sy: 1 - 0.045 * Math.sin(ph),
+      legs: {
+        fn: 0.75 * Math.sin(ph), ff: 0.75 * Math.sin(ph - 0.35),
+        bn: 0.75 * Math.sin(ph + 2.5), bf: 0.75 * Math.sin(ph + 2.85),
+      },
+      head: { dx: 0, dy: 1.3 * Math.sin(ph + 0.6), tilt: -0.05 },
+      tail: -0.4 + 0.15 * Math.sin(ph), ear: -0.15,
+    });
+  }
+
+  function hop(sp, t, period, H) {
+    const u = phase(t, period);
+    let y = 0;
+    let sx = 1;
+    let sy = 1;
+    let rot = 0;
+    let back = 0;
+    let front = 0;
+    let shadow = 1;
+    if (u < 0.2) {
+      const k = Math.sin((u / 0.2) * Math.PI);
+      sy = 1 - 0.13 * k;
+      sx = 1 + 0.07 * k;
+    } else if (u < 0.82) {
+      const v = (u - 0.2) / 0.62;
+      const c = Math.cos(v * Math.PI);
+      y = -H * Math.sin(v * Math.PI);
+      sy = 1 + 0.07 * c;
+      sx = 1 - 0.035 * c;
+      rot = -0.13 * c;
+      back = -0.75 * (1 - v) + 0.15 * v;
+      front = 0.55 * (1 - v) + 0.25 * v;
+      shadow = 1 + (y / H) * 0.5;
+    } else {
+      const k = Math.sin(((u - 0.82) / 0.18) * Math.PI);
+      sy = 1 - 0.1 * k;
+      sx = 1 + 0.05 * k;
+    }
+    return pose({
+      y, sx, sy, rot, shadow, legs: { bn: back, bf: back * 0.85, fn: front, ff: front * 0.85 },
+      head: { dx: 0, dy: 0, tilt: rot * 0.5 }, ear: -rot * 1.2, blink: blinkAt(t, 3.6),
+    });
+  }
+
+  const ANIMS = {
+    idle: {
+      label: 'Diam',
+      pose: (sp, t) => {
+        const br = Math.sin(TAU * t / 2.4);
+        return pose({
+          sy: 1 + 0.025 * br, sx: 1 - 0.012 * br,
+          head: { dx: 0, dy: 0.7 * br, tilt: 0.05 * Math.sin(TAU * t / 5.5) },
+          tail: 0.2 * Math.sin(TAU * t / 1.9), blink: blinkAt(t, 3.6), ear: earTwitch(t),
+        });
+      },
+    },
+    walk: { label: 'Jalan', pose: (sp, t) => (sp.gait === 'hop' ? hop(sp, t, 0.8, 11) : walk(sp, t, 0.62)) },
+    run: { label: 'Lari', pose: (sp, t) => (sp.gait === 'hop' ? hop(sp, t, 0.5, 18) : gallop(sp, t, 0.36)) },
+    sit: {
+      label: 'Duduk',
+      pose: (sp, t) => {
+        const br = Math.sin(TAU * t / 2.6);
+        return pose({
+          mode: 'sit', breathe: br, sy: 1 + 0.02 * br,
+          head: { dx: 0, dy: 0.5 * br, tilt: 0.1 * Math.sin(TAU * t / 6) },
+          tail: 0.12 * Math.sin(TAU * t / 2.2), blink: blinkAt(t, 4.1, 1), ear: earTwitch(t + 1),
+        });
+      },
+    },
+    sleep: {
+      label: 'Tidur',
+      pose: (sp, t) => {
+        const br = Math.sin(TAU * t / 3.4);
+        const fx = [];
+        for (let k = 0; k < 3; k++) {
+          const ph = phase(t / 2.7 + k / 3, 1);
+          fx.push({ type: 'z', dx: 12 + ph * 9, dy: -16 - ph * 22, s: 7 + ph * 5, a: Math.sin(ph * Math.PI) * 1.3 });
+        }
+        return pose({
+          mode: 'lie', breathe: br, sy: 1 + 0.025 * br,
+          head: { dx: 0, dy: 0.6 * br, tilt: 0.12 }, eyes: 'sleep', fx,
+        });
+      },
+    },
+    eat: {
+      label: 'Makan',
+      pose: (sp, t) => {
+        const chew = Math.sin(TAU * t * 2.6);
+        return pose({
+          head: { dx: sp.eat.dx, dy: sp.eat.dy + 1.4 * chew, tilt: 0.12 }, eyes: 'happy',
+          tail: 0.3 * Math.sin(TAU * t * 2), sy: 1 - 0.01 * chew, fx: [{ type: 'bowl', x: sp.eat.bowlX }],
+        });
+      },
+    },
+    happy: {
+      label: 'Senang',
+      pose: (sp, t) => {
+        const u = phase(t, 0.8);
+        let y = 0;
+        let sx = 1;
+        let sy = 1;
+        let lg = 0;
+        if (u < 0.2) {
+          const k = Math.sin((u / 0.2) * Math.PI);
+          sy = 1 - 0.12 * k;
+          sx = 1 + 0.08 * k;
+        } else if (u < 0.8) {
+          const v = (u - 0.2) / 0.6;
+          const c = Math.cos(v * Math.PI);
+          y = -12 * Math.sin(v * Math.PI);
+          sy = 1 + 0.08 * c;
+          sx = 1 - 0.04 * c;
+          lg = 0.35 * Math.sin(v * Math.PI);
+        } else {
+          const k = Math.sin(((u - 0.8) / 0.2) * Math.PI);
+          sy = 1 - 0.1 * k;
+          sx = 1 + 0.06 * k;
+        }
+        const fx = [];
+        for (let k = 0; k < 2; k++) {
+          const ph = phase(t / 1.4 + k * 0.5, 1);
+          fx.push({
+            type: 'heart', dx: (k ? -17 : 12) + 3 * Math.sin(ph * TAU), dy: -22 - ph * 24,
+            s: k ? 8 : 12, a: Math.sin(ph * Math.PI) * 1.4,
+          });
+        }
+        return pose({
+          y, sx, sy, legs: { fn: lg, ff: lg, bn: -lg, bf: -lg }, eyes: 'happy', blush: true,
+          mouth: sp.happyMouth || 'open', tail: 0.45 * Math.sin(TAU * t * 4.5), ear: 0.12,
+          head: { dx: 0, dy: 0, tilt: 0.08 * Math.sin(TAU * t * 1.6) }, shadow: 1 + y / 24, fx,
+        });
+      },
+    },
+    drag: {
+      label: 'Dibawa',
+      pose: (sp, t) => {
+        const sw = Math.sin(TAU * t / 1.3);
+        const drip = phase(t * 1.2, 1);
+        return pose({
+          y: -14, rot: 0.15 * sw, pivot: [sp.head[0] - 6, sp.head[1] + 6], legStretch: 1.15,
+          legs: { fn: 0.1 - 0.15 * sw, ff: -0.05 - 0.15 * sw, bn: -0.1 - 0.15 * sw, bf: 0.05 - 0.15 * sw },
+          tail: sp.tail ? -2.5 + 0.2 * sw : 0, blink: blinkAt(t, 2.8), mouth: 'small', ear: 0.25, shadow: 0,
+          fx: [{ type: 'sweat', dx: 18, dy: -9 + 6 * drip, s: 4.5, a: 1.4 - drip * 1.4 }],
+        });
+      },
+    },
+    fall: {
+      label: 'Jatuh',
+      pose: (sp, t) => {
+        const w = Math.sin(TAU * t * 3);
+        return pose({
+          y: -12, rot: -0.07 + 0.03 * w, legStretch: 1.05,
+          legs: { fn: 0.95 + 0.08 * w, ff: 0.8 - 0.08 * w, bn: -0.95 - 0.08 * w, bf: -0.8 + 0.08 * w },
+          tail: sp.tail ? 0.5 : 0, eyes: 'squeeze', mouth: 'open', ear: 0.35, shadow: 0,
+          head: { dx: 0, dy: -1, tilt: 0 },
+        });
+      },
+    },
+    climb: { label: 'Manjat dinding', from: 'walk' },
+    ceiling: { label: 'Jalan terbalik', from: 'walk' },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Gambar satu hewan
+  // ---------------------------------------------------------------------------
+
+  function drawPet(g, sp, P, flip, noFx) {
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    if (P.shadow > 0.02) {
+      blob(g, 1, -0.4, sp.shadow * (0.55 + 0.45 * P.shadow), 3, `rgba(40,30,20,${(0.14 * P.shadow).toFixed(3)})`);
+    }
+    const mode = P.mode === 'stand' ? null : sp[P.mode];
+    const kind = mode ? mode.kind : 'stand';
+    const h = mode ? mode.head : sp.head;
+
+    g.save();
+    g.translate(0, P.y);
+    if (P.rot) {
+      g.translate(P.pivot[0], P.pivot[1]);
+      g.rotate(P.rot);
+      g.translate(-P.pivot[0], -P.pivot[1]);
+    }
+    g.scale(P.sx, P.sy);
+    if (kind === 'sit') drawSit(g, sp, P);
+    else if (kind === 'lie') drawLie(g, sp, P);
+    else if (kind === 'loaf') drawLoaf(g, sp, P);
+    else drawStand(g, sp, P);
+    g.save();
+    g.translate(h[0] + P.head.dx, h[1] + P.head.dy);
+    g.rotate(P.head.tilt);
+    sp.drawHead(g, P, sp.C);
+    g.restore();
+    g.restore();
+
+    const hx = h[0] + P.head.dx;
+    const hy = h[1] + P.head.dy + P.y;
+    if (!noFx) for (const f of P.fx) drawFx(g, f, hx, hy, flip);
+  }
+
+  /**
+   * Gambar hewan di kotak (x, y, size×size) dalam piksel kanvas.
+   * bodyOnly: tanpa efek & bayangan (dipakai untuk cek kursor kena badan).
+   */
+  function draw(g, id, anim, t, x, y, size, flip, bodyOnly) {
+    const sp = SPECIES[id];
+    const def = ANIMS[anim];
+    const k = size / 100;
+    g.save();
+    g.translate(x + size / 2, y + size);
+    g.scale(flip ? -k : k, k);
+    let P;
+    if (def.from) {
+      g.translate(0, -50);
+      if (anim === 'climb') g.rotate(-Math.PI / 2);
+      else g.scale(1, -1);
+      g.translate(0, 50);
+      P = ANIMS[def.from].pose(sp, t);
+      P.shadow = 0;
+    } else {
+      P = def.pose(sp, t);
+    }
+    if (bodyOnly) P.shadow = 0;
+    drawPet(g, sp, P, flip, bodyOnly);
+    g.restore();
+  }
+
+  function drawBowl(g, cx, floorY, size) {
+    const k = size / 100;
+    g.save();
+    g.translate(cx, floorY);
+    g.scale(k, k);
+    bowlUnits(g, 0);
+    g.restore();
+  }
+
+  function drawBall(g, cx, cy, size) {
+    const k = size / 100;
+    g.save();
+    g.translate(cx, cy);
+    g.scale(k, k);
+    ballUnits(g, (3.5 / 32) * 100);
+    g.restore();
+  }
+
+  /** Jarak tengah kotak ke tengah mangkuk saat makan, dalam unit (kotak = 100). */
+  function eatOffset(id) { return SPECIES[id].eat.bowlX; }
+
+  return { SPECIES, ANIMS, draw, drawBowl, drawBall, eatOffset };
+});
+
+</script>
+<script data-src="preview.js">
+/* Halaman preview: galeri animasi + desktop mini untuk mencoba interaksi. */
+(() => {
+  'use strict';
+
+  const A = window.PetArt;
+  const IDS = Object.keys(A.SPECIES);
+  const dpr = () => window.devicePixelRatio || 1;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const INFO = {
+    cat: 'Oranye, kalem, hobi tiduran.',
+    dog: 'Ceria, ekornya goyang terus.',
+    capybara: 'Santai banget, bawa jeruk di kepala.',
+    rabbit: 'Lompat-lompat, telinganya panjang.',
+  };
+
+  const NOTES = {
+    idle: 'Santai, napas & kedip',
+    walk: 'Jalan-jalan di layar',
+    run: 'Ngejar bola atau kursor',
+    sit: 'Istirahat sebentar',
+    sleep: 'Saat kamu lama nggak pakai laptop',
+    eat: 'Waktu dikasih makan',
+    happy: 'Saat dielus atau diklik',
+    drag: 'Saat kamu pegang pakai kursor',
+    fall: 'Dilempar atau jatuh dari jendela',
+    climb: 'Manjat tepi layar',
+    ceiling: 'Jalan di tepi atas layar',
+  };
+
+  const CHATTER = [
+    'You got this!', "Don't forget to drink water~", 'Pet me pls', 'Hehe',
+    "Let's take a break", "I'm hungry...", 'Whatcha working on?',
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Cache sprite → canvas kecil 1×, digambar ulang dengan skala tanpa blur.
+  // ---------------------------------------------------------------------------
+
+  const imgCache = new Map();
+
+  function toCanvas(grid, w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const col = grid[y * w + x];
+        if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+      }
+    }
+    return c;
+  }
+
+  function frameImg(id, anim, f) {
+    const key = id + '/' + anim + '/' + f;
+    let c = imgCache.get(key);
+    if (!c) { c = toCanvas(A.compose(id, anim, f), A.W, A.H); imgCache.set(key, c); }
+    return c;
+  }
+
+  function fxImg(name) {
+    const key = 'fx/' + name;
+    let c = imgCache.get(key);
+    if (!c) { const e = A.composeEffect(name); c = toCanvas(e.grid, e.w, e.h); imgCache.set(key, c); }
+    return c;
+  }
+
+  const frameAt = (anim, t) => Math.floor(t * A.ANIMS[anim].fps) % A.ANIMS[anim].frames;
+
+  function blit(g, img, x, y, s, flip) {
+    g.save();
+    g.imageSmoothingEnabled = false;
+    if (flip) {
+      g.translate(x + img.width * s, y);
+      g.scale(-1, 1);
+      g.drawImage(img, 0, 0, img.width * s, img.height * s);
+    } else {
+      g.drawImage(img, x, y, img.width * s, img.height * s);
+    }
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dua gaya gambar dengan cara pakai yang sama.
+  // Semua ukuran dalam "kotak" size×size piksel; kaki di tengah bawah kotak.
+  // ---------------------------------------------------------------------------
+
+  const V = window.VectorPets;
+  const STYLES = {
+    pixel: {
+      intro: 'Gaya pixel art: digambar 32×32 piksel lalu diperbesar tanpa blur, seperti game retro.',
+      note: 'Kotak-kotak retro, animasi per frame.',
+      draw: (g, id, anim, t, x, y, size, flip) => blit(g, frameImg(id, anim, frameAt(anim, t)), x, y, size / A.W, flip),
+      bowl: (g, cx, floorY, size) => {
+        const s = size / A.W;
+        blit(g, fxImg('bowl'), cx - 5.5 * s, floorY - 6 * s, s, false);
+      },
+      ball: (g, cx, cy, size) => {
+        const s = size / A.W;
+        blit(g, fxImg('ball'), cx - 3.5 * s, cy - 3.5 * s, s, false);
+      },
+      eatOffset: (id) => pixelEatOffset(id) / A.W,
+    },
+    vector: {
+      intro: 'Gaya kartun halus: digambar dengan bentuk vektor, jadi tetap mulus di ukuran berapa pun dan gerakannya lentur tanpa patah-patah.',
+      note: 'Bulat, mulus, gerakan lentur.',
+      draw: (g, id, anim, t, x, y, size, flip, bodyOnly) => V.draw(g, id, anim, t, x, y, size, flip, bodyOnly),
+      bowl: (g, cx, floorY, size) => V.drawBowl(g, cx, floorY, size),
+      ball: (g, cx, cy, size) => V.drawBall(g, cx, cy, size),
+      eatOffset: (id) => V.eatOffset(id) / 100,
+    },
+  };
+  let style = 'vector';
+
+  function fitCanvas(c) {
+    const r = c.getBoundingClientRect();
+    const w = Math.round(r.width * dpr());
+    const h = Math.round(r.height * dpr());
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return { w, h };
+  }
+
+  function paintLoop(cv, id, anim, t) {
+    const { w, h } = fitCanvas(cv);
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    STYLES[style].draw(g, id, anim, t, 0, 0, w, false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Kartu kenalan + galeri animasi
+  // ---------------------------------------------------------------------------
+
+  const lineupEls = [];
+  let galleryEls = [];
+  const lineupBox = document.getElementById('lineup');
+  const tabsBox = document.getElementById('tabs');
+  const gridBox = document.getElementById('anim-grid');
+
+  for (const id of IDS) {
+    const card = document.createElement('div');
+    card.className = 'pet-card';
+    card.innerHTML = `<canvas></canvas><div class="name">${A.SPECIES[id].name}</div><div class="desc">${INFO[id] || ''}</div>`;
+    const entry = { id, card, cv: card.querySelector('canvas'), hover: false };
+    card.addEventListener('mouseenter', () => { entry.hover = true; });
+    card.addEventListener('mouseleave', () => { entry.hover = false; });
+    card.addEventListener('click', () => {
+      selectPet(id);
+      document.getElementById('gallery-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    lineupBox.appendChild(card);
+    lineupEls.push(entry);
+
+    const tab = document.createElement('button');
+    tab.className = 'tab';
+    tab.textContent = A.SPECIES[id].name;
+    tab.dataset.id = id;
+    tab.addEventListener('click', () => selectPet(id));
+    tabsBox.appendChild(tab);
+  }
+
+  function noteFor(id, anim) {
+    if (id === 'rabbit' && (anim === 'walk' || anim === 'run')) return 'Kelinci geraknya lompat-lompat';
+    return NOTES[anim] || '';
+  }
+
+  function selectPet(id) {
+    for (const t of tabsBox.children) t.classList.toggle('active', t.dataset.id === id);
+    for (const e of lineupEls) e.card.classList.toggle('active', e.id === id);
+    document.getElementById('gallery-title').textContent = `Semua gerakan — ${A.SPECIES[id].name}`;
+    gridBox.innerHTML = '';
+    galleryEls = [];
+    for (const anim of Object.keys(A.ANIMS)) {
+      const a = A.ANIMS[anim];
+      const card = document.createElement('div');
+      card.className = 'anim-card';
+      card.innerHTML = `<canvas></canvas><div class="label">${a.label}</div><div class="note">${noteFor(id, anim)}</div>`;
+      gridBox.appendChild(card);
+      galleryEls.push({ id, anim, cv: card.querySelector('canvas') });
+    }
+  }
+  selectPet('cat');
+
+  // ---------------------------------------------------------------------------
+  // Desktop mini
+  // ---------------------------------------------------------------------------
+
+  const pg = document.getElementById('playground');
+  const pcv = document.getElementById('play');
+  const pctx = pcv.getContext('2d');
+  const MENU_H = 24;
+  const GRAVITY = 2200;
+  let S = 3;
+  let PW = 0;
+  let PH = 0;
+  let floor = { x0: -1e9, x1: 1e9, y: 400, kind: 'floor' };
+  let winPlat = { x0: 0, x1: 0, y: 0, kind: 'window' };
+  const pets = [];
+  let bowl = null;
+  let ball = null;
+  let drag = null;
+  let lastMouse = null;
+
+  const half = () => 10 * S;
+
+  function layout() {
+    const r = pg.getBoundingClientRect();
+    PW = r.width;
+    PH = r.height;
+    pcv.width = Math.round(PW * dpr());
+    pcv.height = Math.round(PH * dpr());
+    const w = document.getElementById('mockwin').getBoundingClientRect();
+    const k = document.getElementById('dock').getBoundingClientRect();
+    floor.y = Math.round(k.top - r.top);
+    winPlat.x0 = w.left - r.left + 4;
+    winPlat.x1 = w.right - r.left - 4;
+    winPlat.y = Math.round(w.top - r.top);
+    for (const p of pets) {
+      if (p.plat) p.y = p.plat.y;
+      p.x = clamp(p.x, half(), PW - half());
+    }
+  }
+
+  function setState(p, state, dur) {
+    p.state = state;
+    p.anim = state;
+    p.st = 0;
+    p.at = 0;
+    p.dur = dur || 0;
+  }
+
+  function say(p, text, secs) {
+    p.bubble = { text, until: performance.now() + (secs || 2.4) * 1000 };
+  }
+
+  function addPet(id, x, plat) {
+    const p = {
+      id, x, y: plat.y, vx: 0, vy: 0, face: Math.random() < 0.5 ? 1 : -1,
+      state: 'idle', anim: 'idle', st: 0, at: Math.random() * 5, dur: 1 + Math.random() * 2,
+      plat, target: null, bubble: null, petAcc: 0, wall: 0, climbTop: 0, fallFrom: 0,
+    };
+    pets.push(p);
+    return p;
+  }
+
+  function removePet(id) {
+    const i = pets.findIndex((p) => p.id === id);
+    if (i >= 0) pets.splice(i, 1);
+  }
+
+  function choose(p) {
+    p.target = null;
+    const r = Math.random();
+    if (r < 0.42) { p.face = Math.random() < 0.5 ? -1 : 1; setState(p, 'walk', 2 + Math.random() * 4); }
+    else if (r < 0.62) setState(p, 'idle', 2 + Math.random() * 3);
+    else if (r < 0.82) setState(p, 'sit', 4 + Math.random() * 5);
+    else if (r < 0.9) { p.face = Math.random() < 0.5 ? -1 : 1; setState(p, 'run', 1 + Math.random() * 1.5); }
+    else setState(p, 'sleep', 8 + Math.random() * 8);
+    if (p.state !== 'sleep' && Math.random() < 0.14) say(p, pick(CHATTER));
+  }
+
+  function makeHappy(p, text) {
+    p.target = null;
+    setState(p, 'happy', 1.2);
+    if (text) say(p, text);
+  }
+
+  function startFall(p, vx, vy) {
+    p.plat = null;
+    p.target = null;
+    p.vx = vx;
+    p.vy = vy;
+    p.fallFrom = p.y;
+    setState(p, 'fall', 99);
+  }
+
+  function land(p, plat) {
+    p.y = plat.y;
+    p.plat = plat;
+    p.vx = 0;
+    p.vy = 0;
+    setState(p, 'idle', 0.8 + Math.random());
+    if (p.y - p.fallFrom > 120) say(p, pick(['Hup!', 'Nailed it!', 'Hehe, fun']), 1.6);
+  }
+
+  function startClimb(p, side) {
+    p.wall = side;
+    p.plat = null;
+    p.target = null;
+    setState(p, 'climb', 99);
+    p.x = side < 0 ? 16 * S : PW - 16 * S;
+    p.y = floor.y - 16 * S;
+    const top = MENU_H + 20 + 16 * S;
+    const bottom = floor.y - 16 * S - 60;
+    p.climbTop = bottom > top ? top + Math.random() * (bottom - top) : top;
+  }
+
+  // Jarak dari tengah sprite ke mangkuk di animasi makan (dalam piksel sprite).
+  function pixelEatOffset(id) {
+    const sp = A.SPECIES[id];
+    return sp.stand.pos[0] + sp.stand.head[0] + 1 + sp.mouth[0] - 3 + 4.5 - A.W / 2;
+  }
+
+  function targetPoint(p) {
+    if (p.target === 'bowl' && bowl) {
+      p.face = bowl.x >= p.x ? 1 : -1;
+      return bowl.x - p.face * STYLES[style].eatOffset(p.id) * 32 * S;
+    }
+    if (p.target === 'ball' && ball) {
+      p.face = ball.x >= p.x ? 1 : -1;
+      return ball.x - p.face * 7 * S;
+    }
+    return null;
+  }
+
+  function arrive(p) {
+    if (p.target === 'bowl' && bowl) {
+      bowl = null;
+      p.target = null;
+      setState(p, 'eat', 3.2);
+      say(p, 'Nom nom~');
+    } else if (p.target === 'ball' && ball) {
+      if (ball.y > floor.y - 14 * S) {
+        ball.vx = p.face * (220 + Math.random() * 240);
+        ball.vy = -(280 + Math.random() * 240);
+        makeHappy(p, Math.random() < 0.4 ? pick(['Got it!', 'Hiyaa!']) : null);
+      } else {
+        p.target = null;
+        setState(p, 'idle', 0.25);
+      }
+    } else {
+      choose(p);
+    }
+  }
+
+  const BUSY = new Set(['drag', 'fall', 'climb', 'eat', 'happy']);
+
+  function assignChores() {
+    if (bowl && !pets.some((p) => p.target === 'bowl')) {
+      let best = null;
+      for (const p of pets) {
+        if (p.plat !== floor || BUSY.has(p.state)) continue;
+        if (!best || Math.abs(p.x - bowl.x) < Math.abs(best.x - bowl.x)) best = p;
+      }
+      if (best) {
+        if (best.state === 'sleep') say(best, 'Ooh, food!');
+        best.target = 'bowl';
+        setState(best, Math.abs(best.x - bowl.x) > 220 ? 'run' : 'walk', 99);
+      }
+    }
+    if (ball) {
+      for (const p of pets) {
+        if (p.target || p.plat !== floor || BUSY.has(p.state) || p.state === 'sleep') continue;
+        p.target = 'ball';
+        setState(p, 'run', 99);
+      }
+    }
+  }
+
+  function updatePet(p, dt, now) {
+    p.st += dt;
+    p.at += dt;
+    p.petAcc = Math.max(0, p.petAcc - 140 * dt);
+    if (p.bubble && now > p.bubble.until) p.bubble = null;
+
+    switch (p.state) {
+      case 'idle':
+      case 'sit':
+      case 'sleep':
+      case 'happy':
+      case 'eat':
+        if (p.st >= p.dur) {
+          if (p.state === 'eat') say(p, 'So full!');
+          choose(p);
+        }
+        break;
+
+      case 'walk':
+      case 'run': {
+        const speed = (p.state === 'run' ? 32 : 11) * S;
+        if (p.target) {
+          const tx = targetPoint(p);
+          if (tx === null) { choose(p); break; }
+          if (Math.abs(tx - p.x) <= speed * dt + 1) { p.x = clamp(tx, half(), PW - half()); arrive(p); break; }
+          p.face = tx >= p.x ? 1 : -1;
+        }
+        p.x += p.face * speed * dt;
+
+        if (p.plat && p.plat.kind === 'window' && (p.x < p.plat.x0 || p.x > p.plat.x1)) {
+          if (!p.target && Math.random() < 0.5) {
+            p.x = clamp(p.x, p.plat.x0, p.plat.x1);
+            p.face *= -1;
+          } else {
+            startFall(p, p.face * speed * 0.8, -120);
+          }
+          break;
+        }
+        if (p.x < half() || p.x > PW - half()) {
+          const side = p.x < half() ? -1 : 1;
+          p.x = clamp(p.x, half(), PW - half());
+          if (p.plat === floor && !p.target && Math.random() < 0.45) startClimb(p, side);
+          else p.face = -side;
+          break;
+        }
+        if (!p.target && p.st >= p.dur) choose(p);
+        break;
+      }
+
+      case 'climb':
+        p.y -= 9 * S * dt;
+        if (p.y <= p.climbTop) {
+          p.y += 16 * S;
+          p.x = p.wall < 0 ? half() + 2 : PW - half() - 2;
+          if (Math.random() < 0.35) say(p, 'Wheee~', 1.4);
+          startFall(p, -p.wall * (60 + Math.random() * 90), -60);
+        }
+        break;
+
+      case 'fall': {
+        const prevY = p.y;
+        p.vy += GRAVITY * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.x < half()) { p.x = half(); p.vx = -p.vx * 0.5; }
+        if (p.x > PW - half()) { p.x = PW - half(); p.vx = -p.vx * 0.5; }
+        if (p.y - 24 * S < MENU_H && p.vy < 0) { p.y = MENU_H + 24 * S; p.vy = 0; }
+        for (const pl of [winPlat, floor]) {
+          if (p.vy >= 0 && prevY <= pl.y && p.y >= pl.y && p.x >= pl.x0 && p.x <= pl.x1) { land(p, pl); break; }
+        }
+        if (p.state === 'fall' && p.y > floor.y) land(p, floor);
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
+  function updateBall(dt, now) {
+    if (!ball) return;
+    const r = 3.5 * S;
+    const prevY = ball.y;
+    ball.vy += GRAVITY * 0.8 * dt;
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    if (ball.x < r) { ball.x = r; ball.vx = Math.abs(ball.vx) * 0.7; }
+    if (ball.x > PW - r) { ball.x = PW - r; ball.vx = -Math.abs(ball.vx) * 0.7; }
+    if (ball.y - r < MENU_H) { ball.y = MENU_H + r; ball.vy = Math.abs(ball.vy) * 0.5; }
+    for (const pl of [winPlat, floor]) {
+      if (ball.vy > 0 && prevY + r <= pl.y && ball.y + r >= pl.y && ball.x >= pl.x0 && ball.x <= pl.x1) {
+        ball.y = pl.y - r;
+        ball.vy = Math.abs(ball.vy) < 90 ? 0 : -ball.vy * 0.55;
+      }
+    }
+    if (ball.y + r > floor.y) { ball.y = floor.y - r; ball.vy = Math.abs(ball.vy) < 90 ? 0 : -Math.abs(ball.vy) * 0.55; }
+    if (ball.vy === 0) ball.vx *= Math.pow(0.35, dt);
+    if (now - ball.born > 25000) {
+      ball = null;
+      for (const p of pets) if (p.target === 'ball') choose(p);
+    }
+  }
+
+  // ----- gambar -----
+
+  function spriteOrigin(p) {
+    if (p.state === 'climb') return { x: p.x - 16 * S, y: p.y - 16 * S, flip: p.wall < 0 };
+    return { x: p.x - 16 * S, y: p.y - 32 * S, flip: p.face < 0 };
+  }
+
+  function drawBubble(g, p) {
+    const text = p.bubble.text;
+    g.font = '600 12px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+    const w = Math.ceil(g.measureText(text).width) + 16;
+    const h = 22;
+    const lift = p.state === 'climb' ? 16 : (p.state === 'drag' || p.state === 'fall' ? 24 : 18);
+    const top = Math.max(MENU_H + 4, p.y - lift * S - h - 6);
+    const left = clamp(p.x - w / 2, 4, PW - w - 4);
+    const tipX = clamp(p.x, left + 10, left + w - 10);
+    g.save();
+    g.fillStyle = '#FFFFFF';
+    g.strokeStyle = 'rgba(43, 37, 34, .18)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.roundRect(left, top, w, h, 9);
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(tipX - 5, top + h - 0.5);
+    g.lineTo(tipX, top + h + 6);
+    g.lineTo(tipX + 5, top + h - 0.5);
+    g.fill();
+    g.fillStyle = '#2B2522';
+    g.textBaseline = 'middle';
+    g.fillText(text, left + 8, top + h / 2 + 0.5);
+    g.restore();
+  }
+
+  function renderPlay() {
+    const d = dpr();
+    pctx.setTransform(d, 0, 0, d, 0, 0);
+    pctx.clearRect(0, 0, PW, PH);
+    const st = STYLES[style];
+    const size = 32 * S;
+    if (bowl) st.bowl(pctx, bowl.x, floor.y, size);
+    if (ball) st.ball(pctx, ball.x, ball.y, size);
+    for (const p of pets) {
+      const o = spriteOrigin(p);
+      st.draw(pctx, p.id, p.anim, p.at, o.x, o.y, size, o.flip);
+    }
+    for (const p of pets) if (p.bubble) drawBubble(pctx, p);
+  }
+
+  // ----- mouse -----
+
+  function local(e) {
+    const r = pcv.getBoundingClientRect();
+    return { mx: e.clientX - r.left, my: e.clientY - r.top };
+  }
+
+  // Cek apakah kursor kena badan hewan: gambar hewan ke kanvas kecil lalu
+  // baca transparansi piksel di titik kursor (berlaku untuk kedua gaya).
+  const hitCv = document.createElement('canvas');
+  const hitG = hitCv.getContext('2d', { willReadFrequently: true });
+
+  function hitPet(mx, my) {
+    const size = 32 * S;
+    for (let i = pets.length - 1; i >= 0; i--) {
+      const p = pets[i];
+      const o = spriteOrigin(p);
+      const lx = mx - o.x;
+      const ly = my - o.y;
+      if (lx < 0 || ly < 0 || lx >= size || ly >= size) continue;
+      hitCv.width = Math.ceil(size);
+      hitCv.height = Math.ceil(size);
+      STYLES[style].draw(hitG, p.id, p.anim, p.at, 0, 0, size, o.flip, true);
+      if (hitG.getImageData(Math.floor(lx), Math.floor(ly), 1, 1).data[3] > 60) return p;
+    }
+    return null;
+  }
+
+  pcv.addEventListener('pointerdown', (e) => {
+    const { mx, my } = local(e);
+    const p = hitPet(mx, my);
+    if (!p) return;
+    pcv.setPointerCapture(e.pointerId);
+    pets.splice(pets.indexOf(p), 1);
+    pets.push(p);
+    const now = performance.now();
+    drag = { p, ox: 0, oy: 0, sx: mx, sy: my, moved: false, hist: [{ x: mx, y: my, t: now }] };
+    if (p.state === 'climb') {
+      p.y += 16 * S;
+      drag.moved = true;
+      p.plat = null;
+      setState(p, 'drag', 99);
+    }
+    drag.ox = mx - p.x;
+    drag.oy = my - p.y;
+    pcv.style.cursor = 'grabbing';
+  });
+
+  pcv.addEventListener('pointermove', (e) => {
+    const { mx, my } = local(e);
+    if (drag) {
+      const now = performance.now();
+      drag.hist.push({ x: mx, y: my, t: now });
+      if (drag.hist.length > 6) drag.hist.shift();
+      const p = drag.p;
+      if (!drag.moved && Math.hypot(mx - drag.sx, my - drag.sy) > 4) {
+        drag.moved = true;
+        p.plat = null;
+        p.target = null;
+        setState(p, 'drag', 99);
+        if (Math.random() < 0.5) say(p, pick(['Waaa!', 'Where are we going?', 'Put me dowwn~']), 1.6);
+      }
+      if (drag.moved) {
+        p.x = clamp(mx - drag.ox, half(), PW - half());
+        p.y = clamp(my - drag.oy, MENU_H + 26 * S, PH + 10 * S);
+      }
+      return;
+    }
+    const p = hitPet(mx, my);
+    pcv.style.cursor = p ? 'grab' : 'default';
+    if (p && lastMouse && !BUSY.has(p.state)) {
+      p.petAcc += Math.hypot(mx - lastMouse.x, my - lastMouse.y);
+      if (p.petAcc > 260) {
+        p.petAcc = 0;
+        makeHappy(p, pick(['Hehe, that tickles~', 'That feels nice', 'More please']));
+      }
+    }
+    lastMouse = { x: mx, y: my };
+  });
+
+  pcv.addEventListener('pointerleave', () => { lastMouse = null; });
+
+  function endDrag() {
+    if (!drag) return;
+    const p = drag.p;
+    if (!drag.moved) {
+      if (p.state !== 'climb') makeHappy(p, pick(['Hi!', 'Hello~', "What's up?", 'You got this!']));
+    } else {
+      const h = drag.hist;
+      const a = h[0];
+      const b = h[h.length - 1];
+      const stale = performance.now() - b.t > 90;
+      const span = Math.max(16, b.t - a.t) / 1000;
+      const vx = stale ? 0 : clamp((b.x - a.x) / span, -1600, 1600);
+      const vy = stale ? 0 : clamp((b.y - a.y) / span, -1600, 1600);
+      startFall(p, vx, vy);
+    }
+    drag = null;
+    pcv.style.cursor = 'default';
+  }
+  pcv.addEventListener('pointerup', endDrag);
+  pcv.addEventListener('pointercancel', endDrag);
+
+  // ----- toolbar -----
+
+  document.getElementById('btn-feed').addEventListener('click', () => {
+    bowl = { x: 80 + Math.random() * Math.max(10, PW - 160) };
+    for (const p of pets) if (p.target === 'bowl') p.target = null;
+  });
+
+  document.getElementById('btn-ball').addEventListener('click', () => {
+    ball = {
+      x: PW * (0.3 + Math.random() * 0.4), y: MENU_H + 20,
+      vx: (Math.random() - 0.5) * 500, vy: 0, born: performance.now(),
+    };
+  });
+
+  function segment(id, onPick) {
+    const box = document.getElementById(id);
+    for (const b of box.querySelectorAll('button')) {
+      b.addEventListener('click', () => {
+        for (const o of box.querySelectorAll('button')) o.classList.toggle('active', o === b);
+        onPick(b.dataset.v);
+      });
+    }
+  }
+  segment('seg-size', (v) => {
+    S = Number(v);
+    for (const p of pets) if (p.state === 'climb') { p.y += 16 * S; startFall(p, 0, 0); }
+    layout();
+  });
+  segment('seg-wall', (v) => {
+    pg.classList.toggle('light', v === 'light');
+    pg.classList.toggle('dark', v === 'dark');
+  });
+
+  function applyStyle(v) {
+    style = v;
+    document.getElementById('intro').textContent = STYLES[style].intro;
+    document.getElementById('style-note').textContent = STYLES[style].note;
+  }
+  segment('seg-style', applyStyle);
+  applyStyle(style);
+
+  const checks = document.getElementById('pet-checks');
+  checks.append('Hewan');
+  for (const id of IDS) {
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="checkbox" checked> ${A.SPECIES[id].name}`;
+    label.querySelector('input').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        const p = addPet(id, PW * (0.2 + Math.random() * 0.6), floor);
+        p.y = MENU_H + 40;
+        startFall(p, 0, 0);
+      } else {
+        removePet(id);
+      }
+    });
+    checks.appendChild(label);
+  }
+
+  function tickClock() {
+    const el = document.getElementById('clock');
+    el.textContent = new Date().toLocaleString('id-ID', {
+      weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
+  }
+  tickClock();
+  setInterval(tickClock, 15000);
+
+  // ----- mulai -----
+
+  layout();
+  new ResizeObserver(layout).observe(pg);
+  addPet('cat', PW * 0.62, floor);
+  addPet('dog', PW * 0.8, floor);
+  addPet('capybara', (winPlat.x0 + winPlat.x1) / 2, winPlat);
+  addPet('rabbit', PW * 0.35, floor);
+
+  // Untuk debugging dari konsol browser.
+  window.__playground = { pets, hit: hitPet, get style() { return style; }, get bowl() { return bowl; }, get ball() { return ball; }, get winPlat() { return winPlat; }, get floor() { return floor; } };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const t = now / 1000;
+
+    for (const e of lineupEls) paintLoop(e.cv, e.id, e.hover ? 'walk' : 'idle', t);
+    for (const e of galleryEls) paintLoop(e.cv, e.id, e.anim, t);
+
+    assignChores();
+    for (const p of pets) updatePet(p, dt, now);
+    updateBall(dt, now);
+    renderPlay();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
